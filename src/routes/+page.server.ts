@@ -27,7 +27,7 @@ export const actions: Actions = {
 			const isStovka = plan === 'stovka';
 
 			const input: SignupInput = {
-				email: String(data.get('email') ?? '').trim(),
+				email: strings(data, 'email')[0]?.trim() ?? '',
 				plan,
 				topics: strings(data, 'topics'),
 				alsoInterested: isStovka ? [] : strings(data, 'also'),

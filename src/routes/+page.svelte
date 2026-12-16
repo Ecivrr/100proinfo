@@ -178,7 +178,7 @@
 							<h2>Vyberte si předplatné</h2>
 							<div class="plans">
 								{#each Object.entries(PLANS) as [key, p] (key)}
-									<label class="plan" class:active={plan === key}>
+									<label class={['plan', { active: plan === key }]}>
 										<input type="radio" value={key} bind:group={plan} />
 										<span class="plan-name">{p.label}</span>
 										<span class="plan-price">{p.price}</span>
