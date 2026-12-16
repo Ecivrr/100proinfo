@@ -1,0 +1,17 @@
+/* Design language from the showcase emails (build_email.py / 09a, 09c v2) and the variant A mockup. */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap');
+
+:root {
+	--acc: #ff5b1f; /* orange accent: badges, highlights */
+	--ink: #111111; /* text, thick borders, dark blocks */
+	--muted: #5a5852; /* secondary text, mono labels */
+	--line: #d6d4ce; /* thin dividers */
+	--paper: #f1f0ec; /* light grey panels */
+	--bg: #e3e1db; /* page background around the main card */
+	--white: #ffffff;
+	--display: Anton, Impact, 'Arial Narrow', Arial, sans-serif; /* uppercase headings */
+	--sans: 'IBM Plex Sans', Arial, Helvetica, sans-serif; /* body */
+	--mono:
+		'IBM Plex Mono', 'Courier New', monospace; /* labels, chips, numbers (uppercase, letter-spacing 1.4px) */
+	--border: 3px solid var(--ink);
+}
