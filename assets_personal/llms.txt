@@ -1,0 +1,36 @@
+# GoPay Payments API v4
+
+> GoPay Payments API v4 is the HTTP interface for accepting payments through GoPay. This index links its integration guides, its API reference, and its OpenAPI specifications as plain files.
+
+Every link below is a plain Markdown file or an OpenAPI document. Each guide has a Czech translation at the same URL with `/cs/` in place of `/en/`. The API reference and the specifications follow the same rule.
+
+## Guides
+
+- [Overview](https://api-docs.gopay.com/en/docs/00-overview.md): GoPay Payments API v4 is the HTTP interface for accepting payments through GoPay.
+- [Security and credentials](https://api-docs.gopay.com/en/docs/01-security.md): Every authenticated call against the GoPay Payments API is made by one of two actors: the merchant's server, or the merchant's client (a browser frontend or a mobile application) through the GoPay client SDK.
+- [Payment states and lifecycle](https://api-docs.gopay.com/en/docs/02-payment-lifecycle.md): The payment is the central object of the GoPay Payments API.
+- [Hosted integrations](https://api-docs.gopay.com/en/docs/03-hosted-integrations.md): Hosted integrations hand the payment over to GoPay's hosted gateway, which offers the customer every payment method the eshop has enabled.
+- [Checkout integration](https://api-docs.gopay.com/en/docs/04-checkout-integration.md): In a checkout integration, the merchant owns the checkout UI and the GoPay client SDK takes the payment inside it.
+- [Saved cards](https://api-docs.gopay.com/en/docs/05-saved-cards.md): A saved card is a permanent token that stands in for a customer's card on subsequent charges.
+- [Setting up Apple Pay](https://api-docs.gopay.com/en/docs/06-apple-pay-setup.md): Setting up Apple Pay is what the merchant does before customers can pay with Apple Pay on GoPay's payment gateway, on the merchant's website, or in the merchant's iOS application.
+- [Paying with Apple Pay](https://api-docs.gopay.com/en/docs/06-apple-pay.md): Apple Pay is offered to the customer through the GoPay client SDK.
+- [Setting up Google Pay](https://api-docs.gopay.com/en/docs/07-google-pay-setup.md): Setting up Google Pay is what the merchant does before customers can pay with Google Pay on GoPay's payment gateway, on the merchant's website, or in the merchant's Android application.
+- [Paying with Google Pay](https://api-docs.gopay.com/en/docs/07-google-pay.md): Google Pay is offered to the customer through the GoPay client SDK.
+- [QR Payment](https://api-docs.gopay.com/en/docs/08-qr-payment.md): A QR payment lets the customer settle an existing payment by bank transfer.
+- [Refunds](https://api-docs.gopay.com/en/docs/09-refunds.md): A refund returns funds from a paid payment back to the customer.
+- [Payment links](https://api-docs.gopay.com/en/docs/10-payment-links.md): A payment link lets a merchant collect a payment without integrating anything.
+- [Recurrences](https://api-docs.gopay.com/en/docs/11-recurrences.md): A recurrence charges a customer repeatedly from a single card authorisation.
+- [Events and webhooks](https://api-docs.gopay.com/en/docs/12-events-and-webhooks.md): An event is a record that something happened to one of the eshop's entities: a payment was paid, a refund failed, a saved card was reissued.
+- [Go-live checklist](https://api-docs.gopay.com/en/docs/13-go-live-checklist.md): The go-live checklist lists what a merchant's integration satisfies before it takes production payments.
+- [Errors](https://api-docs.gopay.com/en/docs/98-errors.md): An error response is the HTTP response returned when the GoPay API rejects a request before it produces a domain resource.
+- [Changelog](https://api-docs.gopay.com/en/docs/99-changelog.md): The changelog records each release of this documentation and of the OpenAPI specification, grouped by the API version the release describes.
+
+## API reference
+
+- [API reference](https://api-docs.gopay.com/en/api.md): Every operation and schema of the Payments API, as Markdown.
+- [Payments — OpenAPI specification](https://api-docs.gopay.com/spec/en/payments.yaml): Create and manage payments.
+- [Webhooks — OpenAPI specification](https://api-docs.gopay.com/spec/en/webhooks.yaml): Receive events from GoPay.
+
+## Optional
+
+- [Full documentation](https://api-docs.gopay.com/llms-full.txt): Every guide above and the API reference in one file.
