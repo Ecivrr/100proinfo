@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { OPERATOR } from '#lib/operator.ts';
+	import PaymentLogos from '#lib/components/PaymentLogos.svelte';
+	import { OPERATOR, phoneDisplay } from '#lib/operator.ts';
 	import type { PageProps } from './$types';
 
 	let { form }: PageProps = $props();
@@ -96,13 +97,7 @@
 
 			<button class="btn btn-primary">Objednat a zaplatit 100 Kč</button>
 
-			<div class="logos" aria-label="Přijímané platební karty a zabezpečení">
-				<span>VISA</span>
-				<span>Mastercard</span>
-				<span>Visa Secure</span>
-				<span>Mastercard ID Check</span>
-				<span>GoPay</span>
-			</div>
+			<PaymentLogos />
 		</form>
 	{/if}
 
@@ -112,12 +107,17 @@
 			{OPERATOR.name}, IČO {OPERATOR.ico}<br />
 			{OPERATOR.address}<br />
 			<a href="mailto:{OPERATOR.email}">{OPERATOR.email}</a>{#if OPERATOR.phone}
-				· {OPERATOR.phone}{/if}
+				<span class="sep">·</span><a href="tel:{OPERATOR.phone}">
+					{phoneDisplay(OPERATOR.phone)}
+				</a>{/if}
 		</p>
 	</div>
 </section>
 
 <style>
+	.sep {
+		margin: 0 0.35em;
+	}
 	.lead {
 		font-size: 17px;
 	}
@@ -190,19 +190,6 @@
 	}
 	.order .btn {
 		align-self: flex-start;
-	}
-	.logos {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-	}
-	.logos span {
-		padding: 4px 8px;
-		border: 1.5px solid var(--line-strong);
-		font: 600 11px/1.4 var(--mono);
-		letter-spacing: 1px;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
 	.error {
 		margin: 0;

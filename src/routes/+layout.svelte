@@ -3,7 +3,7 @@
 	import '#lib/styles/global.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { resolve } from '$app/paths';
-	import { OPERATOR } from '#lib/operator.ts';
+	import { OPERATOR, phoneDisplay } from '#lib/operator.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -38,12 +38,15 @@
 			<p>
 				Provozovatel: {OPERATOR.name}, IČO {OPERATOR.ico}, {OPERATOR.address} ·
 				<a href="mailto:{OPERATOR.email}">{OPERATOR.email}</a>{#if OPERATOR.phone}
-					· {OPERATOR.phone}{/if}
+					<span class="sep">·</span><a href="tel:{OPERATOR.phone}">
+						{phoneDisplay(OPERATOR.phone)}
+					</a>{/if}
 			</p>
 			<p>
 				<a href={resolve('/predplatne')}>Předplatné</a> ·
 				<a href={resolve('/obchodni-podminky')}>Obchodní podmínky</a> ·
-				<a href={resolve('/zasady-ochrany-osobnich-udaju')}>Zásady ochrany osobních údajů</a>
+				<a href={resolve('/zasady-ochrany-osobnich-udaju')}>Zásady ochrany osobních údajů</a> ·
+				<a href={resolve('/kontaktni-udaje')}>Kontaktní údaje</a>
 			</p>
 			<p>Vývojová verze, jen pro testování.</p>
 		</div>
@@ -51,6 +54,9 @@
 </div>
 
 <style>
+	.sep {
+		margin: 0 0.35em;
+	}
 	.page {
 		display: flex;
 		flex-direction: column;

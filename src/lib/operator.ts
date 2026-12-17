@@ -4,5 +4,9 @@ export const OPERATOR = {
 	ico: '09248731',
 	address: 'U Domu služeb 2063/2a, 143 00 Praha 4',
 	email: 'info@simat-trade.cz',
-	phone: '' // TODO: GoPay requires a phone number on the website
+	phone: '+420777222640'
 };
+
+/** "+420777222640" → "+420 777 222 640" */
+export const phoneDisplay = (phone: string) =>
+	phone.replace(/^(\+\d{3})(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3 $4');
