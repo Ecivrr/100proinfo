@@ -3,19 +3,19 @@
 
 	// Official banners from GoPay, stored in static/payment/.
 	const LOGOS = [
-		{ file: 'visa.svg', alt: 'Visa' },
-		{ file: 'mastercard.svg', alt: 'Mastercard' },
-		{ file: 'maestro.svg', alt: 'Maestro' },
-		{ file: 'apple-pay.svg', alt: 'Apple Pay' },
-		{ file: 'google-pay.svg', alt: 'Google Pay' }
-	];
+		{ src: 'payment/visa.svg', alt: 'Visa' },
+		{ src: 'payment/mastercard.svg', alt: 'Mastercard' },
+		{ src: 'payment/maestro.svg', alt: 'Maestro' },
+		{ src: 'payment/apple-pay.svg', alt: 'Apple Pay' },
+		{ src: 'payment/google-pay.svg', alt: 'Google Pay' }
+	] as const;
 </script>
 
 <div class="payment-logos">
-	<img class="gopay" src={asset('/payment/gopay.svg')} alt="GoPay" height="24" />
+	<img class="gopay" src={asset('payment/gopay.svg')} alt="GoPay" height="24" />
 	<ul aria-label="Přijímané platební metody">
-		{#each LOGOS as logo (logo.file)}
-			<li><img src={asset(`/payment/${logo.file}`)} alt={logo.alt} height="28" /></li>
+		{#each LOGOS as logo (logo.src)}
+			<li><img src={asset(logo.src)} alt={logo.alt} height="28" /></li>
 		{/each}
 	</ul>
 </div>
