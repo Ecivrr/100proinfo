@@ -3,6 +3,7 @@
 	import '#lib/styles/global.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { resolve } from '$app/paths';
+	import { OPERATOR } from '#lib/operator.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -35,8 +36,14 @@
 			</p>
 			<p>Data o hlasování: otevřená data Poslanecké sněmovny Parlamentu ČR (psp.cz).</p>
 			<p>
-				Provozovatel: Simat Trade s.r.o., IČO 09248731 ·
-				<a href="mailto:info@simat-trade.cz">info@simat-trade.cz</a>
+				Provozovatel: {OPERATOR.name}, IČO {OPERATOR.ico}, {OPERATOR.address} ·
+				<a href="mailto:{OPERATOR.email}">{OPERATOR.email}</a>{#if OPERATOR.phone}
+					· {OPERATOR.phone}{/if}
+			</p>
+			<p>
+				<a href={resolve('/predplatne')}>Předplatné</a> ·
+				<a href={resolve('/obchodni-podminky')}>Obchodní podmínky</a> ·
+				<a href={resolve('/zasady-ochrany-osobnich-udaju')}>Zásady ochrany osobních údajů</a>
 			</p>
 			<p>Vývojová verze, jen pro testování.</p>
 		</div>
