@@ -345,6 +345,7 @@
 	}
 	h1,
 	h2 {
+		color: var(--ink-strong);
 		margin: 0 0 12px;
 		font-family: var(--display);
 		font-weight: 400;
@@ -366,7 +367,8 @@
 		display: inline-block;
 		margin: 0;
 		padding: 2px 8px;
-		background: var(--acc);
+		background: var(--highlight);
+		color: var(--ink-strong);
 		font: 600 11px/1.6 var(--mono);
 		letter-spacing: 1.4px;
 		text-transform: uppercase;
@@ -440,7 +442,7 @@
 		color: var(--line);
 	}
 	.chip input:focus-visible + .chip-body {
-		outline: 3px solid var(--acc);
+		outline: 3px solid var(--link);
 		outline-offset: 2px;
 	}
 
@@ -465,7 +467,7 @@
 	}
 	.primary {
 		background: var(--acc);
-		color: var(--ink);
+		color: var(--on-acc);
 		border-color: var(--acc);
 		margin-left: auto;
 	}
@@ -511,7 +513,7 @@
 		box-shadow: 6px 6px 0 var(--acc);
 	}
 	label.plan:has(input:focus-visible) {
-		outline: 3px solid var(--acc);
+		outline: 3px solid var(--link);
 		outline-offset: 2px;
 	}
 	.plan-name {
@@ -574,7 +576,7 @@
 		font: 16px/1.3 var(--sans);
 	}
 	.field input:focus {
-		outline: 3px solid var(--acc);
+		outline: 3px solid var(--link);
 		outline-offset: 0;
 	}
 	.parties {

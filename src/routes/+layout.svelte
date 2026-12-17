@@ -69,8 +69,8 @@
 	}
 
 	.chip {
-		background: var(--acc);
-		color: var(--ink);
+		background: var(--acc-soft);
+		color: var(--ink-strong);
 		font-family: var(--display);
 		font-size: 22px;
 		line-height: 1;
@@ -95,7 +95,7 @@
 
 	.site-footer {
 		background: var(--ink);
-		color: #d2cfc8;
+		color: var(--line);
 		font-family: var(--mono);
 		font-size: 12px;
 		line-height: 1.6;

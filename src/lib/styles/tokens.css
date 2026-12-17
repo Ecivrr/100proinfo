@@ -1,17 +1,39 @@
-/* Design language from the showcase emails (build_email.py / 09a, 09c v2) and the variant A mockup. */
+/*
+ * Gruvbox light palette (morhetz/gruvbox, colors/gruvbox.vim).
+ * Light mode uses the darker "faded" accents for text; the brighter "neutral" ones only for decoration.
+ * Contrast vs --surface is noted where text uses the colour (WCAG AA: 4.5 for body text, 3 for large text).
+ */
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap');
 
 :root {
-	--acc: #ff5b1f; /* orange accent: badges, highlights */
-	--ink: #111111; /* text, thick borders, dark blocks */
-	--muted: #5a5852; /* secondary text, mono labels */
-	--line: #d6d4ce; /* thin dividers */
-	--paper: #f1f0ec; /* light grey panels */
-	--bg: #e3e1db; /* page background around the main card */
-	--white: #ffffff;
+	/* Backgrounds */
+	--bg: #f2e5bc; /* bg0_s: page background */
+	--surface: #fbf1c7; /* bg0: cards, the form */
+	--panel: #ebdbb2; /* bg1: preview box, locked results, hover */
+	--line: #d5c4a1; /* bg2: thin dividers */
+	--line-strong: #bdae93; /* bg3: input borders */
+
+	/* Text */
+	--ink: #3c3836; /* fg1: body text, thick borders, dark header/footer (10.2) */
+	--ink-strong: #282828; /* fg0: headings */
+	--muted: #665c54; /* fg3: small labels, help text (5.7) */
+
+	/* Accent and states */
+	--acc: #af3a03; /* faded orange: primary buttons, highlights (5.4) */
+	--on-acc: #fbf1c7; /* text on --acc */
+	--acc-soft: #d65d0e; /* neutral orange: decoration only (logo chip, underlines) */
+	--link: #076678; /* faded blue: links, focus ring (5.8) */
+	--error: #9d0006; /* faded red (7.6) */
+	--success: #79740e; /* faded green: bold or large text only (4.3) */
+	--highlight: #d79921; /* neutral yellow: badges, with --ink-strong text (5.9) */
+
+	/* Aliases kept for existing components */
+	--paper: var(--panel);
+	--white: var(--surface);
+
+	/* Type */
 	--display: Anton, Impact, 'Arial Narrow', Arial, sans-serif; /* uppercase headings */
 	--sans: 'IBM Plex Sans', Arial, Helvetica, sans-serif; /* body */
-	--mono:
-		'IBM Plex Mono', 'Courier New', monospace; /* labels, chips, numbers (uppercase, letter-spacing 1.4px) */
+	--mono: 'IBM Plex Mono', 'Courier New', monospace; /* labels, chips, numbers */
 	--border: 3px solid var(--ink);
 }
