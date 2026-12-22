@@ -19,7 +19,7 @@
 		<div class="inner">
 			<a class="brand" href={resolve('/')} aria-label="100 pro info, úvodní stránka">
 				<span class="chip">100</span>
-				<span class="name">PRO INFO</span>
+				<span class="name">pro info</span>
 			</a>
 		</div>
 	</header>
@@ -70,53 +70,49 @@
 	}
 
 	.site-header {
-		background: var(--ink);
-		padding: 14px 16px;
+		padding: 24px 16px 0;
 	}
 
 	.brand {
 		display: inline-flex;
 		align-items: center;
 		gap: 10px;
+		border-radius: var(--r-pill);
+		font-family: var(--display);
+		font-size: 22px;
+		line-height: 1;
 		text-decoration: none;
 	}
 
 	.chip {
-		background: var(--acc-soft);
-		color: var(--ink-strong);
-		font-family: var(--display);
-		font-size: 22px;
-		line-height: 1;
-		padding: 4px 8px;
+		padding: 9px 14px;
+		border-radius: var(--r-pill);
+		background: var(--acc);
+		color: var(--on-acc);
 	}
 
 	.name {
-		color: var(--white);
-		font-family: var(--mono);
-		font-weight: 600;
-		font-size: 15px;
-		letter-spacing: 1.2px;
+		color: var(--ink-strong);
 	}
 
 	main {
 		flex: 1;
 		width: 100%;
-		max-width: 720px;
+		max-width: 752px;
 		margin: 0 auto;
-		padding: 32px 16px 48px;
+		padding: 32px 16px 64px;
 	}
 
 	.site-footer {
+		padding: 36px 16px 28px;
+		border-radius: var(--r-lg) var(--r-lg) 0 0;
 		background: var(--ink);
 		color: var(--line);
-		font-family: var(--mono);
-		font-size: 12px;
-		line-height: 1.6;
-		padding: 24px 16px;
+		font-size: 15px;
 	}
 
 	.site-footer p {
-		margin: 0 0 8px;
+		margin: 0 0 10px;
 	}
 
 	.site-footer a {

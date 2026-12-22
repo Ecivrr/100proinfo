@@ -83,12 +83,11 @@
 <style>
 	.note {
 		color: var(--muted);
-		font-size: 14px;
+		font-size: 16px;
 		margin-bottom: 0;
 	}
 
 	.error {
 		color: var(--error);
-		font-weight: 600;
 	}
 </style>

@@ -34,7 +34,7 @@
 	{/each}
 
 	<section class="key">
-		<p class="label key-label">Klíčová hlasování</p>
+		<p class="label">Klíčová hlasování</p>
 		{#each keyVotes as vote (vote.pspUrl)}
 			<article>
 				<h3>{vote.title}</h3>
@@ -53,91 +53,57 @@
 
 <style>
 	.preview {
-		border: var(--border);
-		background: var(--white);
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 14px;
+		border-radius: 24px;
+		background: var(--panel);
 	}
-	.badge {
+	.badge,
+	.note {
 		margin: 0;
-		padding: 8px 16px;
-		background: var(--ink);
-		color: var(--white);
-		font: 600 12px/1.4 var(--mono);
-		letter-spacing: 1.4px;
-		text-transform: uppercase;
-	}
-	section {
-		padding: 16px;
-		border-top: 1px solid var(--line);
-	}
-	.badge + section {
-		border-top: 0;
-	}
-	.label {
-		margin: 0 0 6px;
-		font: 600 12px/1.4 var(--mono);
-		letter-spacing: 1.4px;
-		text-transform: uppercase;
+		padding: 4px 10px;
+		font-size: 16px;
 		color: var(--muted);
 	}
-	h3 {
-		margin: 0 0 4px;
-		font: 700 17px/1.3 var(--sans);
+	section {
+		padding: 20px;
+		border-radius: var(--r-md);
+		background: var(--surface);
+	}
+	.label {
+		margin-bottom: 6px;
+		color: var(--acc);
 	}
 	.meta {
 		margin: 0 0 8px;
-		font: 12px/1.4 var(--mono);
+		font-size: 15px;
 		color: var(--muted);
 	}
 	p {
 		margin: 0 0 8px;
-		line-height: 1.5;
-	}
-	a {
-		color: var(--ink);
-		font: 600 13px/1.4 var(--mono);
-		text-decoration-color: var(--acc);
-		text-decoration-thickness: 2px;
 	}
 	.placeholder {
 		margin: 0;
-		padding: 12px;
-		background: var(--paper);
 		color: var(--muted);
-		font-style: italic;
 	}
-	.key {
-		border-top: var(--border);
-		background: var(--paper);
-	}
-	.key-label {
-		color: var(--ink);
-	}
-	article {
-		padding: 12px 0;
-		border-bottom: 1px solid var(--line);
-	}
-	article:last-child {
-		border-bottom: 0;
+	article + article {
+		margin-top: 24px;
 	}
 	.locked {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px 12px;
-		font: 12px/1.4 var(--mono);
+		font-size: 15px;
+		color: var(--muted);
 	}
 	.bar {
 		display: block;
-		width: 140px;
+		width: 120px;
 		height: 14px;
-		background: var(--ink);
-	}
-	.note {
-		margin: 0;
-		padding: 12px 16px;
-		border-top: var(--border);
-		font: 600 12px/1.4 var(--mono);
-		letter-spacing: 1.4px;
-		text-transform: uppercase;
+		border-radius: var(--r-pill);
+		background: var(--line-strong);
 	}
 </style>
