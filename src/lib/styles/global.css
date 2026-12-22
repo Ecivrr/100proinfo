@@ -1,0 +1,112 @@
+/* Base styles and shared utility classes. Import after tokens.css. */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: var(--sans);
+	font-size: 16px;
+	line-height: 1.5;
+	color: var(--ink);
+	background: var(--bg);
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+	font-family: var(--display);
+	font-weight: 400;
+	text-transform: uppercase;
+	line-height: 1.05;
+	margin: 0 0 16px;
+	color: var(--ink-strong);
+}
+
+h1 {
+	font-size: clamp(32px, 7vw, 48px);
+}
+
+h2 {
+	font-size: clamp(24px, 5vw, 32px);
+}
+
+p {
+	margin: 0 0 12px;
+}
+
+img,
+svg {
+	display: block;
+	max-width: 100%;
+}
+
+input,
+button,
+select,
+textarea {
+	font: inherit;
+}
+
+a {
+	color: var(--link);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+:focus-visible {
+	outline: 3px solid var(--link);
+	outline-offset: 2px;
+}
+
+/* Utilities */
+.card {
+	background: var(--white);
+	border: var(--border);
+	padding: 28px 32px;
+}
+
+.label {
+	display: block;
+	font-family: var(--mono);
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 1.4px;
+	color: var(--muted);
+	margin-bottom: 8px;
+}
+
+.btn {
+	display: inline-block;
+	font-family: var(--mono);
+	font-weight: 600;
+	font-size: 14px;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	text-decoration: none;
+	padding: 12px 18px;
+	border: 2px solid var(--ink);
+	border-radius: 0;
+	background: var(--white);
+	color: var(--ink);
+	cursor: pointer;
+}
+
+.btn-primary {
+	background: var(--acc);
+	border-color: var(--acc);
+	color: var(--on-acc);
+}
+
+.btn:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+@media (max-width: 600px) {
+	.card {
+		padding: 18px;
+	}
+}
