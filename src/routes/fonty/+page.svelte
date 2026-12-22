@@ -1,20 +1,19 @@
 <script lang="ts">
-	// Dev-only font showcase. Fonts load from coolLabs Fonts (privacy-friendly Google Fonts mirror).
-	// coolLabs serves only ONE family per request (unlike Google), so each font gets its own link.
-	const FONT_FAMILIES = ['Offside', 'Major+Mono+Display', 'Monofett', 'Nova+Mono'];
+	import type { Snippet } from 'svelte';
+	import { PARTIES } from '#lib/parties.ts';
+
+	// Dev-only font showcase. Chosen pair: Major Mono Display + Offside.
+	// Fonts load from coolLabs Fonts (privacy-friendly Google Fonts mirror), which serves only
+	// ONE family per request (unlike Google), so each font gets its own link.
+	const FONT_FAMILIES = ['Offside', 'Major+Mono+Display'];
 	const fontUrl = (family: string) =>
 		`https://api.fonts.coollabs.io/css2?family=${family}&display=swap`;
 
-	const DISPLAY = ['Major Mono Display', 'Monofett', 'Nova Mono'];
-	const SIZES = [48, 32, 24, 18, 14];
-
-	const headline = 'Víte, jak hlasoval váš poslanec?';
-	const pangram = 'Příliš žluťoučký kůň úpěl ďábelské ódy.';
-	const caps = 'ČŘŠŽÝÁÍÉŮĚŤĎŇ 0123456789 · 100 Kč';
-	const body =
-		'Pošleme vám, jak Sněmovna hlasovala o tématech, která vás zajímají. Srozumitelně, bez politické barvy a u každého tvrzení se zdrojem.';
-
-	const ff = (name: string) => `font-family: '${name}', sans-serif`;
+	const VARIANTS = [
+		{ key: 'major', title: 'A · názvy stran v Major Mono' },
+		{ key: 'offside', title: 'B · názvy stran v Offside' }
+	];
+	const SIZES = [40, 28, 20, 16];
 </script>
 
 <svelte:head>
@@ -25,57 +24,97 @@
 	{/each}
 </svelte:head>
 
-{#snippet mock(font: string, lower: boolean)}
-	{@const cased = (text: string) => (lower ? text.toLowerCase() : text)}
-	<article class="mock">
-		<p class="meta">{font} + Offside · {lower ? 'malá písmena' : 'běžný zápis'}</p>
-		<p class="logo" style={ff(font)}>{cased('100 pro info')}</p>
-		<h3 style={ff(font)}>{cased(headline)}</h3>
-		<p class="text">{body}</p>
-		<div class="vote">
-			<span class="chip" style={ff(font)}>{cased('Schůze 34 · č. 287')}</span>
-			<span class="vote-title">Zrušení poplatků za ČT a ČRo</span>
-			<span class="muted">24. 10. 2026 · Média, kultura a sport</span>
-		</div>
-		<p class="price" style={ff(font)}>{cased('100 Kč / měsíc')}</p>
-		<div class="row">
-			<input type="email" placeholder="vas@email.cz" aria-label="E-mail (ukázka)" />
-			<button type="button">Ukažte mi můj přehled</button>
-		</div>
-	</article>
+{#snippet pair(title: string, example: Snippet)}
+	<h2 class="section">{title}</h2>
+	<div class="pair">
+		{#each VARIANTS as variant (variant.key)}
+			<article class={['panel', `names-${variant.key}`]}>
+				<p class="meta">{variant.title}</p>
+				{@render example()}
+			</article>
+		{/each}
+	</div>
+{/snippet}
+
+{#snippet headlines()}
+	<p class="headline">Víte, jak hlasoval váš poslanec? <span class="name">ANO, ČT</span></p>
+	<p class="headline">
+		Co slíbila <span class="name">ODS</span> a co <span class="name">STAN</span>?
+	</p>
+	<p class="headline">
+		<span class="name">KDU-ČSL</span> a <span class="name">TOP 09</span> ve Sněmovně
+	</p>
+{/snippet}
+
+{#snippet picker()}
+	<p class="subhead">Které strany chcete sledovat?</p>
+	<ul class="chips">
+		{#each PARTIES as party, i (party.slug)}
+			<li class={['chip', 'name', { selected: i % 3 === 0 }]}>{party.label}</li>
+		{/each}
+	</ul>
+{/snippet}
+
+{#snippet card()}
+	<p class="subhead">Schůze 34 · č. 287</p>
+	<p class="vote-title">Zrušení poplatků za ČT a ČRo</p>
+	<ul class="rows">
+		{#each PARTIES as party (party.slug)}
+			<li><span class="name">{party.label}</span><span class="muted">jak hlasovali</span></li>
+		{/each}
+	</ul>
+{/snippet}
+
+{#snippet sentence()}
+	<p class="text">
+		Vybrali jste si strany <span class="name">ANO</span>, <span class="name">Piráti</span> a
+		<span class="name">Motoristé</span>. U každého hlasování uvidíte, co slíbily a jak hlasovaly.
+	</p>
 {/snippet}
 
 <div class="wrap">
-	<p class="tag">Interní ukázka písem</p>
+	<p class="tag">Interní ukázka písem · data jsou jen ilustrační</p>
 
-	<h2 class="section">Kombinace s Offside</h2>
-	{#each DISPLAY as font (font)}
-		{@render mock(font, false)}
-		{@render mock(font, true)}
-	{/each}
+	{@render pair('Nadpisy', headlines)}
+	{@render pair('Výběr stran', picker)}
+	{@render pair('Karta hlasování', card)}
+	{@render pair('V textu', sentence)}
 
-	<h2 class="section">Čitelnost podle velikosti</h2>
-	{#each [...DISPLAY, 'Offside'] as font (font)}
-		<article class="specimen">
-			<p class="meta">{font}</p>
-			{#each SIZES as size (size)}
-				<p class="step">
-					<span class="size">{size} px</span>
-					<span style="{ff(font)}; font-size: {size}px">{headline}</span>
-				</p>
-			{/each}
-			<p class="mid" style={ff(font)}>{caps}</p>
-			<p class="mid" style={ff(font)}>{pangram}</p>
-		</article>
-	{/each}
+	<h2 class="section">Všechny strany podle velikosti</h2>
+	<div class="pair">
+		{#each VARIANTS as variant (variant.key)}
+			<article class={['panel', `names-${variant.key}`]}>
+				<p class="meta">{variant.title}</p>
+				{#each SIZES as size (size)}
+					<p class="size">{size} px</p>
+					<p class="ladder" style="font-size: {size}px">
+						{#each PARTIES as party (party.slug)}
+							<span class="name">{party.label}</span>
+						{/each}
+					</p>
+				{/each}
+			</article>
+		{/each}
+	</div>
 </div>
 
 <style>
 	.wrap {
+		--major: 'Major Mono Display', monospace;
+		--offside: Offside, sans-serif;
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
-		font-family: Offside, sans-serif;
+		font-family: var(--offside);
+	}
+	.names-major .name {
+		font-family: var(--major);
+	}
+	.names-offside .name {
+		font-family: var(--offside);
+	}
+	.name {
+		white-space: nowrap;
 	}
 	.tag {
 		align-self: flex-start;
@@ -88,114 +127,99 @@
 	}
 	.section {
 		margin: 24px 0 0;
-		font:
-			400 20px/1.4 Offside,
-			sans-serif;
+		font-family: var(--offside);
+		font-size: 20px;
+		font-weight: 400;
+		line-height: 1.4;
 		text-transform: none;
 		color: var(--muted);
 	}
-	.specimen,
-	.mock {
-		padding: 24px;
+	.pair {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+		gap: 16px;
+	}
+	.panel {
+		min-width: 0;
+		padding: 22px;
 		border-radius: 14px;
 		background: var(--surface);
-		overflow-wrap: anywhere;
 	}
-	.meta {
+	.panel > :last-child {
+		margin-bottom: 0;
+	}
+	.meta,
+	.size {
 		margin: 0 0 14px;
 		font-size: 14px;
 		color: var(--muted);
 	}
-	.logo {
-		margin: 0 0 20px;
-		font-size: 26px;
-		line-height: 1.2;
-		color: var(--acc);
+	.size {
+		margin: 18px 0 4px;
 	}
-	.mock h3 {
-		margin: 0 0 14px;
-		font-weight: 400;
-		font-size: clamp(28px, 6vw, 38px);
-		line-height: 1.2;
-		text-transform: none;
+	.headline {
+		margin: 0 0 20px;
+		font-family: var(--major);
+		font-size: 27px;
+		line-height: 1.3;
 		color: var(--ink-strong);
+	}
+	.subhead {
+		margin: 0 0 12px;
+		font-family: var(--major);
+		font-size: 19px;
+		line-height: 1.35;
+		color: var(--ink-strong);
+	}
+	.vote-title {
+		margin: 0 0 12px;
+		font-size: 18px;
 	}
 	.text {
 		margin: 0;
 		font-size: 17px;
-		line-height: 1.65;
+		line-height: 1.7;
 	}
-	.vote {
+	.chips,
+	.rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.chips {
 		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		margin: 18px 0;
-		padding: 14px 16px;
-		border-radius: 10px;
-		background: var(--panel);
+		flex-wrap: wrap;
+		gap: 8px;
 	}
 	.chip {
-		align-self: flex-start;
-		padding: 3px 12px;
+		padding: 8px 16px;
 		border-radius: 999px;
-		background: var(--surface);
-		font-size: 15px;
+		background: var(--panel);
+		font-size: 17px;
 	}
-	.vote-title {
-		font-size: 19px;
-		color: var(--ink-strong);
+	.chip.selected {
+		background: var(--ink);
+		color: var(--surface);
+	}
+	.rows li {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 12px;
+		padding: 9px 0;
+		border-top: 1px solid var(--line);
+		font-size: 18px;
 	}
 	.muted {
 		font-size: 15px;
 		color: var(--muted);
 	}
-	.price {
-		margin: 0 0 14px;
-		font-size: 26px;
-		color: var(--ink-strong);
-	}
-	.row {
+	.ladder {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 12px;
-	}
-	.row input,
-	.row button {
-		padding: 12px 20px;
-		border-radius: 999px;
-		font:
-			400 17px/1.3 Offside,
-			sans-serif;
-	}
-	.row input {
-		flex: 1 1 200px;
-		min-width: 0;
-		border: 1.5px solid var(--line-strong);
-		background: var(--surface);
-		color: var(--ink);
-	}
-	.row button {
-		border: 0;
-		background: var(--acc);
-		color: var(--on-acc);
-		cursor: pointer;
-	}
-	.step {
-		display: flex;
-		align-items: baseline;
-		gap: 14px;
-		margin: 0 0 10px;
-		line-height: 1.2;
+		gap: 2px 18px;
+		margin: 0;
+		line-height: 1.35;
 		color: var(--ink-strong);
-	}
-	.size {
-		flex: 0 0 44px;
-		font-size: 13px;
-		color: var(--muted);
-	}
-	.mid {
-		margin: 10px 0 0;
-		font-size: 22px;
-		line-height: 1.4;
 	}
 </style>
