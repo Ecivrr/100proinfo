@@ -26,7 +26,7 @@
 
 <section class="card">
 	<span class="label">Objednávka předplatného</span>
-	<h1>Stovka · 100 Kč měsíčně</h1>
+	<h1>Stovka · 100&nbsp;Kč měsíčně</h1>
 	<p class="lead">
 		Pravidelný přehled toho, jak Sněmovna hlasovala o tématech, která si vyberete. U každého
 		hlasování srovnání se sliby stran, které sledujete, a odkaz na oficiální zdroj.
@@ -119,7 +119,7 @@
 		margin: 0 0.35em;
 	}
 	.lead {
-		font-size: 17px;
+		font-size: 19px;
 	}
 	.features {
 		margin: 0 0 24px;
@@ -132,7 +132,7 @@
 		display: grid;
 		grid-template-columns: minmax(140px, max-content) 1fr;
 		margin: 0 0 20px;
-		border-top: 2px solid var(--ink);
+		border-top: 1px solid var(--line);
 	}
 	.terms dt,
 	.terms dd {
@@ -142,15 +142,13 @@
 	}
 	.terms dt {
 		padding-right: 16px;
-		font: 600 12px/1.6 var(--mono);
-		letter-spacing: 1.4px;
-		text-transform: uppercase;
 		color: var(--muted);
 	}
 	.notes {
-		padding: 16px;
+		padding: 22px;
+		border-radius: var(--r-md);
 		background: var(--panel);
-		font-size: 15px;
+		font-size: 16px;
 	}
 	.notes p:last-child {
 		margin-bottom: 0;
@@ -158,35 +156,19 @@
 	.order {
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
-		margin-top: 24px;
-		padding-top: 20px;
-		border-top: var(--border);
+		gap: 20px;
+		margin-top: 28px;
 	}
 	.field {
 		display: flex;
 		flex-direction: column;
 	}
-	.field input {
-		padding: 12px;
-		border: 2px solid var(--ink);
-		border-radius: 0;
-		background: var(--surface);
-		font: 16px/1.3 var(--sans);
-	}
 	.check {
 		display: flex;
-		gap: 10px;
+		gap: 12px;
 		align-items: flex-start;
-		font-size: 14px;
-		line-height: 1.5;
-	}
-	.check input {
-		accent-color: var(--ink);
-		width: 18px;
-		height: 18px;
-		flex: none;
-		margin: 2px 0 0;
+		font-size: 16px;
+		line-height: 1.55;
 	}
 	.order .btn {
 		align-self: flex-start;
@@ -194,12 +176,11 @@
 	.error {
 		margin: 0;
 		color: var(--error);
-		font-weight: 600;
 	}
 	.done {
 		margin-top: 24px;
-		padding: 16px;
-		border-left: 6px solid var(--success);
+		padding: 22px;
+		border-radius: var(--r-md);
 		background: var(--panel);
 	}
 	.done p {
@@ -209,7 +190,7 @@
 		margin-top: 28px;
 		padding-top: 16px;
 		border-top: 1px solid var(--line);
-		font-size: 14px;
+		font-size: 16px;
 	}
 	.operator p {
 		margin: 0;

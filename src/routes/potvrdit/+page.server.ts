@@ -2,7 +2,8 @@ import { fail } from '@sveltejs/kit';
 import { checkConfirmToken, confirmSubscriber } from '#lib/server/subscribers.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-// Only look the token up here: mail scanners open links, so confirming needs a POST.
+// Only look the token up here. Mail scanners open links, so confirming needs a POST, which the page
+// sends by itself once it runs in a real browser.
 export const load: PageServerLoad = async ({ url }) => {
 	const token = url.searchParams.get('token');
 	if (typeof token !== 'string' || !token)

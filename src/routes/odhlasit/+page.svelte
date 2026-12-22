@@ -55,6 +55,5 @@
 <style>
 	.error {
 		color: var(--error);
-		font-weight: 600;
 	}
 </style>

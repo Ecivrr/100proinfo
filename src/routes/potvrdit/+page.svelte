@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { tick } from 'svelte';
 	import { PLANS } from '#lib/plans.ts';
 	import type { PageProps } from './$types';
 
@@ -8,10 +9,16 @@
 
 	let submitting = $state(false);
 
+	const submitOnLoad = (node: HTMLFormElement) => {
+		// Wait a tick so use:enhance is in place first.
+		void tick().then(() => node.requestSubmit());
+	};
+
 	// After the POST, the action result wins; until then show what the token lookup found.
 	const result = $derived(form && 'result' in form ? form.result : null);
 	const info = $derived(result ?? data.info);
-	const justConfirmed = $derived(result?.state === 'valid');
+	// 'already' covers a reload or a second click on the link: the outcome is the same.
+	const confirmed = $derived(result?.state === 'valid' || info?.state === 'already' ? info : null);
 	const error = $derived(
 		form && 'error' in form ? form.error : 'error' in data ? data.error : null
 	);
@@ -24,10 +31,10 @@
 <section class="card">
 	<span class="label">Potvrzení odběru</span>
 
-	{#if justConfirmed && info?.state === 'valid'}
-		<h1>Hotovo, jste přihlášeni</h1>
+	{#if confirmed && 'email' in confirmed}
+		<h1>Odběr je potvrzený</h1>
 		<p>
-			Odběr pro <strong>{info.email}</strong> (plán {PLANS[info.plan].label}) je potvrzený.
+			Přihlásili jsme <strong>{confirmed.email}</strong>, plán {PLANS[confirmed.plan].label}.
 		</p>
 		<p>
 			Teď testujeme, jestli o přehled bude zájem. Až službu spustíme, napíšeme vám. Pokud ji
@@ -40,16 +47,10 @@
 		</p>
 		<p class="note">Odhlásit se můžete odkazem v e-mailu.</p>
 	{:else if info?.state === 'valid'}
-		<h1>Ještě jeden klik</h1>
-		<p>
-			Potvrďte prosím odběr pro <strong>{info.email}</strong> v plánu
-			<strong>{PLANS[info.plan].label}</strong>.
-		</p>
-		{#if error}
-			<p class="error" role="alert">{error}</p>
-		{/if}
+		<!-- Submits itself on load, so the click in the e-mail is the only one needed. -->
 		<form
 			method="POST"
+			{@attach submitOnLoad}
 			use:enhance={() => {
 				submitting = true;
 				return async ({ update }) => {
@@ -59,12 +60,17 @@
 			}}
 		>
 			<input type="hidden" name="token" value={data.token} />
-			<button class="btn btn-primary" disabled={submitting}>Potvrdit odběr</button>
+			{#if error}
+				<h1>Potvrzení se nepovedlo</h1>
+				<p class="error" role="alert">{error}</p>
+				<button class="btn btn-primary" disabled={submitting}>Zkusit znovu</button>
+			{:else}
+				<h1>Potvrzujeme odběr…</h1>
+				<noscript>
+					<button class="btn btn-primary">Potvrdit odběr</button>
+				</noscript>
+			{/if}
 		</form>
-	{:else if info?.state === 'already'}
-		<h1>Už hotovo</h1>
-		<p>Odběr už je potvrzený.</p>
-		<p><a href={resolve('/')}>Zpět na úvod</a></p>
 	{:else if info?.state === 'expired'}
 		<h1>Odkaz vypršel</h1>
 		<p>Přihlaste se znovu, pošleme nový.</p>
@@ -83,12 +89,11 @@
 <style>
 	.note {
 		color: var(--muted);
-		font-size: 14px;
+		font-size: 16px;
 		margin-bottom: 0;
 	}
 
 	.error {
 		color: var(--error);
-		font-weight: 600;
 	}
 </style>
