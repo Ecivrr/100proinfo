@@ -2,16 +2,18 @@
 	import type { Snippet } from 'svelte';
 	import { PARTIES } from '#lib/parties.ts';
 
-	// Dev-only font showcase. Chosen pair: Major Mono Display + Offside.
+	// Dev-only font showcase. Offside for text; Major Mono Display vs. Megrim for display.
 	// Fonts load from coolLabs Fonts (privacy-friendly Google Fonts mirror), which serves only
 	// ONE family per request (unlike Google), so each font gets its own link.
-	const FONT_FAMILIES = ['Offside', 'Major+Mono+Display'];
+	const FONT_FAMILIES = ['Offside', 'Major+Mono+Display', 'Megrim'];
 	const fontUrl = (family: string) =>
 		`https://api.fonts.coollabs.io/css2?family=${family}&display=swap`;
 
 	const VARIANTS = [
-		{ key: 'major', title: 'A · názvy stran v Major Mono' },
-		{ key: 'offside', title: 'B · názvy stran v Offside' }
+		{ key: 'a', display: 'major', names: 'display', title: 'A · Major Mono, strany v Major Mono' },
+		{ key: 'b', display: 'major', names: 'offside', title: 'B · Major Mono, strany v Offside' },
+		{ key: 'c', display: 'megrim', names: 'display', title: 'C · Megrim, strany v Megrim' },
+		{ key: 'd', display: 'megrim', names: 'offside', title: 'D · Megrim, strany v Offside' }
 	];
 	const SIZES = [40, 28, 20, 16];
 </script>
@@ -28,7 +30,7 @@
 	<h2 class="section">{title}</h2>
 	<div class="pair">
 		{#each VARIANTS as variant (variant.key)}
-			<article class={['panel', `names-${variant.key}`]}>
+			<article class={['panel', variant.display, `names-${variant.names}`]}>
 				<p class="meta">{variant.title}</p>
 				{@render example()}
 			</article>
@@ -83,7 +85,7 @@
 	<h2 class="section">Všechny strany podle velikosti</h2>
 	<div class="pair">
 		{#each VARIANTS as variant (variant.key)}
-			<article class={['panel', `names-${variant.key}`]}>
+			<article class={['panel', variant.display, `names-${variant.names}`]}>
 				<p class="meta">{variant.title}</p>
 				{#each SIZES as size (size)}
 					<p class="size">{size} px</p>
@@ -100,15 +102,20 @@
 
 <style>
 	.wrap {
-		--major: 'Major Mono Display', monospace;
 		--offside: Offside, sans-serif;
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
 		font-family: var(--offside);
 	}
-	.names-major .name {
-		font-family: var(--major);
+	.major {
+		--display-font: 'Major Mono Display', monospace;
+	}
+	.megrim {
+		--display-font: Megrim, sans-serif;
+	}
+	.names-display .name {
+		font-family: var(--display-font);
 	}
 	.names-offside .name {
 		font-family: var(--offside);
@@ -159,14 +166,14 @@
 	}
 	.headline {
 		margin: 0 0 20px;
-		font-family: var(--major);
+		font-family: var(--display-font);
 		font-size: 27px;
 		line-height: 1.3;
 		color: var(--ink-strong);
 	}
 	.subhead {
 		margin: 0 0 12px;
-		font-family: var(--major);
+		font-family: var(--display-font);
 		font-size: 19px;
 		line-height: 1.35;
 		color: var(--ink-strong);
