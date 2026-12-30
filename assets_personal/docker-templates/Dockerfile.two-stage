@@ -1,0 +1,20 @@
+# TEMPLATE: two stages. Smaller image: only build/ and package.json reach the final one.
+# Use: copy to the repo root as "Dockerfile", next to ".dockerignore".
+# Build needs DATABASE_URL, ORIGIN, BETTER_AUTH_SECRET, RESEND_API_KEY (Coolify: build + runtime, Build Secrets on).
+# The app listens on port 3000. drizzle-kit is NOT in this image, so create or change tables another way.
+# Works only if every runtime package is bundled, i.e. listed in devDependencies.
+
+FROM node:24-alpine AS builder
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:24-alpine
+WORKDIR /app
+COPY --from=builder /app/build ./build
+COPY --from=builder /app/package.json ./
+ENV NODE_ENV=production
+USER node
+CMD ["node", "build"]
