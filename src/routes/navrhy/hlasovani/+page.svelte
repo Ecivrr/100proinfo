@@ -1,19 +1,13 @@
 <script lang="ts">
 	import Icon from '#lib/components/navrhy/Icon.svelte';
 	import Legal from '#lib/components/navrhy/Legal.svelte';
+	import { QUESTIONS } from '#lib/components/navrhy/questions.ts';
 	import { SAMPLE_VOTES } from '#lib/sample-votes.ts';
 	import { TOPICS } from '#lib/topics.ts';
 	import { resolve } from '$app/paths';
 
 	type Choice = 'pro' | 'proti' | 'zdrzel';
 
-	// Same order as SAMPLE_VOTES. "Pro" always means what a yes meant in the Chamber.
-	const QUESTIONS = [
-		'Zamítnout hned v prvním čtení zákon, který ruší poplatky za ČT a ČRo?',
-		'Schválit základní údaje státního rozpočtu na rok 2027?',
-		'Přehlasovat veto prezidenta u zákona o státních zaměstnancích?',
-		'Vyslovit vládě nedůvěru?'
-	];
 	const CHOICES: { id: Choice; label: string; past: string }[] = [
 		{ id: 'pro', label: 'Pro', past: 'pro' },
 		{ id: 'proti', label: 'Proti', past: 'proti' },

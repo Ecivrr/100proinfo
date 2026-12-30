@@ -239,17 +239,19 @@
 </div>
 
 <style>
-	/* Colours of the 100 Kč banknote: greens, with its lilac-pink for whatever the reader picked. */
+	/* Three given colours: sage #9ab0aa, dark brown #391b17, rust #9d3f0d for whatever the reader
+	   picked. Added: white paper and lighter or darker shades of the same three. */
 	.dopis {
-		--field: #a8d8b9;
-		--field-light: #c8e8d2;
-		--ink: #0b2f25;
-		--ink-soft: #24503f;
+		--field: #9ab0aa;
+		--field-light: #c6d2ce;
+		--ink: #391b17;
+		--ink-soft: #4c2a24;
 		--paper: #fff;
-		--paper-soft: #4d6a60;
-		--rule: #d5e6dc;
-		--yours: #f9b4dc;
-		--wrong: #8c1034;
+		--paper-soft: #72554e;
+		--rule: #dbe3e0;
+		--yours: #9d3f0d;
+		--on-yours: #fff;
+		--wrong: #76001c;
 		background: var(--field);
 		color: var(--ink);
 		font-family: 'Sofia Sans', sans-serif;
@@ -335,6 +337,7 @@
 	}
 	.topics label:has(:checked) {
 		padding-inline: 9px;
+		color: var(--on-yours);
 		background: var(--yours);
 	}
 	.tick {
@@ -374,8 +377,8 @@
 		border-radius: 50%;
 	}
 	label:has(:checked) > .dot {
-		border-width: 8px;
-		background: var(--yours);
+		border: 7px solid var(--yours);
+		background: var(--paper);
 	}
 	.parties > p {
 		padding-top: 20px;
@@ -415,7 +418,7 @@
 		cursor: pointer;
 	}
 	.line button:hover {
-		background: #174d3e;
+		background: #5a2f28;
 	}
 	#email-note {
 		margin-top: 12px;
@@ -501,6 +504,7 @@
 		padding: 2px 8px;
 		border-radius: 4px;
 		background: var(--yours);
+		color: var(--on-yours);
 		font-weight: 600;
 	}
 	.link {
@@ -523,7 +527,7 @@
 	footer {
 		padding: 56px 24px 72px;
 		background: var(--ink);
-		color: #bfe0cc;
+		color: #c6d2ce;
 	}
 
 	/* Laptop: both halves run to the edges of the screen and the e-mail stays in view. */
@@ -538,7 +542,7 @@
 		h1 {
 			max-width: none;
 			margin: clamp(28px, 5vh, 64px) 0 clamp(32px, 5vh, 60px);
-			font-size: clamp(84px, 8.4vw, 216px);
+			font-size: clamp(80px, 8vw, 208px);
 			line-height: 0.88;
 		}
 		aside {
