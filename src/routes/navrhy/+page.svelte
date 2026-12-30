@@ -21,7 +21,7 @@
 			<a href={resolve('/navrhy/razance')}>Razance</a> Special Gothic Expanded One a Finlandica Text
 		</li>
 		<li><a href={resolve('/navrhy/hlasovani')}>Hlasování</a> Handjet a Onest</li>
-		<li><a href={resolve('/navrhy/dopis')}>Dopis</a> Sofia Sans, šalvěj, rez a hnědá</li>
+		<li><a href={resolve('/navrhy/dopis')}>Dopis</a> Sofia Sans, rez, šalvěj a hnědá</li>
 		<li>
 			<a href={resolve('/navrhy/razance-gruvbox')}>Razance v Gruvboxu</a> návrh 2 v našich dřívějších
 			barvách

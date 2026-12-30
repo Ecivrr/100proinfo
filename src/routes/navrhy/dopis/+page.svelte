@@ -239,21 +239,21 @@
 </div>
 
 <style>
-	/* Three given colours: sage #9ab0aa, dark brown #391b17, rust #9d3f0d for whatever the reader
-	   picked. Added: white paper and lighter or darker shades of the same three. */
+	/* Three given colours: rust #9d3f0d is the page, sage #9ab0aa is whatever the reader picked,
+	   dark brown #391b17 is text on light, the button and the footer. Added: white and shades. */
 	.dopis {
-		--field: #9ab0aa;
-		--field-light: #c6d2ce;
+		--field: #9d3f0d;
+		--field-deep: #7e310a;
+		--on-field: #fff;
+		--on-field-soft: #fbe3d7;
 		--ink: #391b17;
-		--ink-soft: #4c2a24;
 		--paper: #fff;
 		--paper-soft: #72554e;
 		--rule: #dbe3e0;
-		--yours: #9d3f0d;
-		--on-yours: #fff;
-		--wrong: #76001c;
+		--yours: #9ab0aa;
+		--on-yours: #391b17;
 		background: var(--field);
-		color: var(--ink);
+		color: var(--on-field);
 		font-family: 'Sofia Sans', sans-serif;
 		font-size: 19px;
 		line-height: 1.5;
@@ -277,7 +277,7 @@
 	}
 	.logo {
 		display: inline-block;
-		color: var(--ink);
+		color: var(--on-field);
 		font:
 			400 clamp(29px, 8vw, 34px) / 1.2 'Monoton',
 			sans-serif;
@@ -327,13 +327,13 @@
 		min-height: 46px;
 		padding: 8px 20px;
 		border-radius: 6px;
-		background: var(--field-light);
+		background: var(--field-deep);
 		font-weight: 500;
 		line-height: 1.2;
 		cursor: pointer;
 	}
 	.topics label:hover {
-		background: var(--paper);
+		background: #692706;
 	}
 	.topics label:has(:checked) {
 		padding-inline: 9px;
@@ -358,12 +358,12 @@
 		display: flex;
 		gap: 14px;
 		padding: 10px 0;
-		color: var(--ink-soft);
+		color: var(--on-field-soft);
 		cursor: pointer;
 	}
 	.plans strong {
 		display: block;
-		color: var(--ink);
+		color: var(--on-field);
 		font-size: 22px;
 		font-weight: 700;
 		line-height: 1.3;
@@ -373,12 +373,12 @@
 		width: 24px;
 		height: 24px;
 		margin-top: 2px;
-		border: 2px solid var(--ink);
+		border: 2px solid var(--on-field);
 		border-radius: 50%;
 	}
 	label:has(:checked) > .dot {
 		border: 7px solid var(--yours);
-		background: var(--paper);
+		background: var(--ink);
 	}
 	.parties > p {
 		padding-top: 20px;
@@ -395,7 +395,7 @@
 		width: auto;
 		min-width: 0;
 		padding: 15px 18px;
-		border: 2px solid var(--ink);
+		border: 3px solid transparent;
 		border-radius: 6px;
 		background: var(--paper);
 		color: var(--ink);
@@ -403,7 +403,7 @@
 		line-height: 1.3;
 	}
 	.line input[aria-invalid='true'] {
-		border-color: var(--wrong);
+		border-color: var(--ink);
 	}
 	.line button {
 		flex: 0 1 auto;
@@ -422,11 +422,11 @@
 	}
 	#email-note {
 		margin-top: 12px;
-		color: var(--ink-soft);
+		color: var(--on-field-soft);
 	}
 	.error,
 	#email-note.error {
-		color: var(--wrong);
+		color: var(--on-field);
 		font-weight: 700;
 	}
 	fieldset .error {
@@ -434,7 +434,7 @@
 	}
 	.dopis :focus-visible,
 	label:has(:focus-visible) {
-		outline: 3px solid var(--ink);
+		outline: 3px solid var(--on-field);
 		outline-offset: 3px;
 	}
 
@@ -442,6 +442,13 @@
 	aside {
 		display: none;
 		background: var(--paper);
+	}
+	aside,
+	.inline-mail {
+		color: var(--ink);
+	}
+	.mail :focus-visible {
+		outline-color: var(--field);
 	}
 	.inline-mail {
 		margin: 0 -24px 64px;
