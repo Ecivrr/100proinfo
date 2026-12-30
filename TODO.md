@@ -29,6 +29,12 @@ Things we decided to do later. Tick them off or delete them when done.
 - [ ] Handle bounced e-mails (Resend webhook)
 - [ ] Delete unconfirmed sign-ups automatically
 
+## Engaging people (explore further)
+
+- [ ] Matouš **loves** the idea from the third design proposal (`/navrhy/hlasovani`): visitors vote on a real question from the Chamber first, then see how it really turned out. Explore it further, and maybe engage people even more
+  - keep the idea, not the look: the "funky-tech" style (pixel font, dark plum, dots as seats) is not the favourite
+  - the questions shorten the official wording, so check them before they go live
+
 ## Design
 
 - [ ] Final fonts and colours
