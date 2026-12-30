@@ -14,13 +14,18 @@
 
 <main>
 	<h1>100proinfo.cz</h1>
-	<p>Tři návrhy vzhledu. Formuláře v nich nic neodesílají.</p>
+	<p>Pět návrhů vzhledu. Formuláře v nich nic neodesílají.</p>
 	<ul>
 		<li><a href={resolve('/navrhy/klid')}>Klid</a> Petrona a Commissioner</li>
 		<li>
 			<a href={resolve('/navrhy/razance')}>Razance</a> Special Gothic Expanded One a Finlandica Text
 		</li>
 		<li><a href={resolve('/navrhy/hlasovani')}>Hlasování</a> Handjet a Onest</li>
+		<li><a href={resolve('/navrhy/dopis')}>Dopis</a> Sofia Sans, barvy stokoruny</li>
+		<li>
+			<a href={resolve('/navrhy/razance-gruvbox')}>Razance v Gruvboxu</a> návrh 2 v našich dřívějších
+			barvách
+		</li>
 	</ul>
 </main>
 
