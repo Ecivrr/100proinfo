@@ -25,6 +25,7 @@ The last path is the destination, everything before it is a source.
 | `COPY . .`                                      | repo, minus .dockerignore | `/app/`             |
 | `COPY --from=builder /app/build ./build`        | stage `builder`           | `/app/build/`       |
 | `COPY --from=builder /app/package.json ./`      | stage `builder`           | `/app/package.json` |
+| `COPY --from=builder /app/drizzle ./drizzle`    | stage `builder`           | `/app/drizzle/`     |
 
 - `--from=` picks the **stage**, the path after it picks the **folder**.
 - Copying a folder copies its **contents**, so name the target: `./build`, not `./`.
@@ -39,13 +40,12 @@ The last path is the destination, everything before it is a source.
 
 ## One stage or two
 
-|                                 | One stage               | Two stages                       |
-| ------------------------------- | ----------------------- | -------------------------------- |
-| Final image contains            | source, packages, build | `build/` and `package.json`      |
-| Size                            | larger                  | smaller                          |
-| `drizzle-kit push` in container | yes                     | no                               |
-| Needs all packages bundled      | no                      | yes, else `ERR_MODULE_NOT_FOUND` |
-| Build time and memory           | about the same          | about the same                   |
+|                            | One stage               | Two stages                           |
+| -------------------------- | ----------------------- | ------------------------------------ |
+| Final image contains       | source, packages, build | `build/`, `drizzle/`, `package.json` |
+| Size                       | larger                  | smaller                              |
+| Needs all packages bundled | no                      | yes, else `ERR_MODULE_NOT_FOUND`     |
+| Build time and memory      | about the same          | about the same                       |
 
 Start with one stage. Switch once it deploys fine.
 
@@ -60,4 +60,12 @@ Start with one stage. Switch once it deploys fine.
 - Build pack Dockerfile, port `3000`. Health check: path `/`, port `3000`.
 - Build **and** runtime, with **Build Secrets** on: `DATABASE_URL`, `ORIGIN` (no `/` at the end), `BETTER_AUTH_SECRET`, `RESEND_API_KEY`. The build fails if one is missing.
 - `DATABASE_URL` is the database's internal URL. The app and the database must be on the same server.
-- First deploy (one stage): app's Terminal, `cd /app`, `npx drizzle-kit push`, read the SQL, confirm.
+
+## Database changes
+
+1. Edit `src/lib/server/db/schema.ts`.
+2. `npm run db:generate` writes a SQL file into `drizzle/`. Read it.
+3. Commit it with the schema. Never edit or delete a migration that was already deployed.
+4. On start, `init` in `src/hooks.server.ts` runs the files the database does not have yet. They are recorded in `drizzle.__drizzle_migrations`.
+
+Do not use `drizzle-kit push` any more: it changes the database without recording it.

@@ -1,7 +1,7 @@
-# TEMPLATE: two stages. Smaller image: only build/ and package.json reach the final one.
+# TEMPLATE: two stages. Smaller image: only build/, drizzle/ and package.json reach the final one.
 # Use: copy to the repo root as "Dockerfile", next to ".dockerignore".
 # Build needs DATABASE_URL, ORIGIN, BETTER_AUTH_SECRET, RESEND_API_KEY (Coolify: build + runtime, Build Secrets on).
-# The app listens on port 3000. drizzle-kit is NOT in this image, so create or change tables another way.
+# The app listens on port 3000. The app applies the migrations in drizzle/ when it starts.
 # Works only if every runtime package is bundled, i.e. listed in devDependencies.
 
 FROM node:24-alpine AS builder
@@ -15,6 +15,7 @@ FROM node:24-alpine
 WORKDIR /app
 COPY --from=builder /app/build ./build
 COPY --from=builder /app/package.json ./
+COPY --from=builder /app/drizzle ./drizzle
 ENV NODE_ENV=production
 USER node
 CMD ["node", "build"]
