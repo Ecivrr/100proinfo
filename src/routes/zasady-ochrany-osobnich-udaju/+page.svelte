@@ -21,7 +21,7 @@
 		<li>E-mail, vybraná témata a předplatné, abychom vám mohli posílat přehled.</li>
 		<li>
 			Strany, které chcete sledovat, jen u Stovky a jen s vaším výslovným souhlasem. Lze z nich
-			usuzovat na politické názory, proto je použijeme jen k sestavení vašeho přehledu.
+			usuzovat politické názory, proto je použijeme jen k sestavení vašeho přehledu.
 		</li>
 		<li>Znění a čas souhlasu, abychom ho mohli doložit.</li>
 		<li>Údaje o platbách, abychom splnili smlouvu a zákon. Číslo karty nevidíme.</li>
