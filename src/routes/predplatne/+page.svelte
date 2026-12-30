@@ -9,7 +9,7 @@
 
 	const terms: [string, string][] = [
 		['Předmět platby', 'Předplatné Stovka: přehled hlasování Poslanecké sněmovny e-mailem'],
-		['Částka', '100 Kč měsíčně, pevná částka (konečná cena)'],
+		['Částka', '100 Kč měsíčně, konečná cena, nejsme plátci DPH'],
 		['Četnost', 'Jednou měsíčně, pravidelně'],
 		[
 			'Datum strhávání',
