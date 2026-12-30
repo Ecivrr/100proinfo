@@ -1,18 +1,20 @@
 /**
- * Sign-up / double opt-in logic. CONTRACT: the signatures below are fixed; agent A implements the bodies.
- * Pages call only these functions.
+ * Sign-up logic. Pages call only these functions.
+ *
+ * - Zdarma: double opt-in. Saved as pending, confirmed by the link in the e-mail.
+ * - Stovka: no opt-in link. The payment activates the subscription, the e-mail only confirms the order.
  *
  * Note: confirm_token_hash is KEPT after confirmation, so a repeated click on the link is
  * reported as 'already' (status tells the states apart).
  */
-import { and, eq } from 'drizzle-orm';
+import { and, eq, or } from 'drizzle-orm';
 import type { Plan } from '#lib/plans.ts';
 import { TOPIC_SLUGS, topicLabel } from '#lib/topics.ts';
 import { PARTIES, PARTY_SLUGS } from '#lib/parties.ts';
 import { CONSENT_TEXT, PARTY_CONSENT_TEXT } from '#lib/consent.ts';
 import { db } from '#lib/server/db/index.ts';
 import { subscriber, subscriberParty, subscriberTopic } from '#lib/server/db/schema.ts';
-import { confirmationEmail, sendEmail } from '#lib/server/email.ts';
+import { confirmationEmail, orderEmail, sendEmail } from '#lib/server/email.ts';
 import { hashToken, newToken } from '#lib/server/tokens.ts';
 
 export type SignupInput = {
@@ -27,7 +29,9 @@ export type SignupInput = {
 	tema: string | null; // ?tema=<slug> from the URL, if valid
 };
 
-export type SignupResult = { ok: true } | { ok: false; error: string }; // error: Czech, user-facing
+export type SignupResult =
+	| { ok: true; plan: Plan; emailed: boolean } // emailed: false = Stovka is active, but its e-mail failed
+	| { ok: false; error: string }; // error: Czech, user-facing
 
 const CONFIRM_TTL_MS = 48 * 60 * 60 * 1000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -43,7 +47,6 @@ type CleanSignup = {
 	parties: string[];
 	payment: 'none' | 'test_paid';
 	tema: string | null;
-	testPaid: boolean;
 };
 
 function validate(
@@ -94,7 +97,11 @@ function validate(
 		return { ok: false, error: 'Bez souhlasu se zpracováním vám nemůžeme nic posílat.' };
 	}
 
-	const testPaid = plan === 'stovka' && input.testPaid === true;
+	// The payment activates Stovka, so it can't be ordered without one.
+	if (plan === 'stovka' && input.testPaid !== true) {
+		return { ok: false, error: 'Předplatné Stovka začne platit až po zaplacení.' };
+	}
+
 	const tema = typeof input.tema === 'string' && TOPIC_SLUGS.has(input.tema) ? input.tema : null;
 
 	return {
@@ -105,14 +112,13 @@ function validate(
 			topics,
 			alsoInterested,
 			parties,
-			payment: testPaid ? 'test_paid' : 'none',
-			tema,
-			testPaid
+			payment: plan === 'stovka' ? 'test_paid' : 'none',
+			tema
 		}
 	};
 }
 
-/** Validate, upsert as pending (re-signup replaces choices, resets token), send confirmation e-mail. */
+/** Validate, save (Zdarma as pending, paid Stovka as confirmed) and send the matching e-mail. */
 export async function submitSignup(input: SignupInput, origin: string): Promise<SignupResult> {
 	const checked = validate(input);
 	if (!checked.ok) return checked;
@@ -122,31 +128,35 @@ export async function submitSignup(input: SignupInput, origin: string): Promise<
 	const confirm = newToken();
 	const manage = newToken();
 	const hasParties = s.parties.length > 0;
+	const paid = s.plan === 'stovka';
 
 	const values = {
 		plan: s.plan,
-		status: 'pending' as const,
+		status: paid ? ('confirmed' as const) : ('pending' as const),
 		consentText: CONSENT_TEXT,
 		consentAt: now,
 		partyConsentText: hasParties ? PARTY_CONSENT_TEXT : null,
 		partyConsentAt: hasParties ? now : null,
 		payment: s.payment,
 		tema: s.tema,
-		confirmTokenHash: confirm.hash,
-		confirmTokenExpiresAt: new Date(now.getTime() + CONFIRM_TTL_MS),
+		confirmTokenHash: paid ? null : confirm.hash,
+		confirmTokenExpiresAt: paid ? null : new Date(now.getTime() + CONFIRM_TTL_MS),
 		manageTokenHash: manage.hash,
-		confirmedAt: null
+		confirmedAt: paid ? now : null
 	};
 
 	const stored = await db.transaction(async (tx) => {
-		// Insert, or replace a pending row. A confirmed row is left untouched (returns nothing).
+		// Insert, or replace a pending row. A confirmed row is left untouched (returns nothing),
+		// except that paying upgrades a confirmed Zdarma to Stovka.
 		const [row] = await tx
 			.insert(subscriber)
 			.values({ email: s.email, ...values })
 			.onConflictDoUpdate({
 				target: subscriber.email,
 				set: values,
-				setWhere: eq(subscriber.status, 'pending')
+				setWhere: paid
+					? or(eq(subscriber.status, 'pending'), eq(subscriber.plan, 'zdarma'))
+					: eq(subscriber.status, 'pending')
 			})
 			.returning({ id: subscriber.id });
 		if (!row) return false;
@@ -168,25 +178,33 @@ export async function submitSignup(input: SignupInput, origin: string): Promise<
 	});
 
 	// Already confirmed: change nothing, send nothing, and don't reveal that the address exists.
-	if (!stored) return { ok: true };
+	if (!stored) return { ok: true, plan: s.plan, emailed: true };
 
 	const base = origin.replace(/\/+$/, '');
-	const mail = confirmationEmail({
-		confirmUrl: `${base}/potvrdit?token=${confirm.raw}`,
-		unsubscribeUrl: `${base}/odhlasit?token=${manage.raw}`,
-		plan: s.plan,
-		topicLabels: s.topics.map(topicLabel),
-		partyLabels: PARTIES.filter((p) => s.parties.includes(p.slug)).map((p) => p.label),
-		testPaid: s.testPaid
-	});
+	const unsubscribeUrl = `${base}/odhlasit?token=${manage.raw}`;
+	const topicLabels = s.topics.map(topicLabel);
+	const mail = paid
+		? orderEmail({
+				unsubscribeUrl,
+				termsUrl: `${base}/obchodni-podminky`,
+				topicLabels,
+				partyLabels: PARTIES.filter((p) => s.parties.includes(p.slug)).map((p) => p.label)
+			})
+		: confirmationEmail({
+				confirmUrl: `${base}/potvrdit?token=${confirm.raw}`,
+				unsubscribeUrl,
+				topicLabels
+			});
 
 	try {
 		await sendEmail({ to: s.email, ...mail });
 	} catch (err) {
-		console.error('Failed to send confirmation e-mail', err);
+		console.error('Failed to send the sign-up e-mail', err);
+		// A paid subscription is already active: an error here would make people pay again.
+		if (paid) return { ok: true, plan: s.plan, emailed: false };
 		return { ok: false, error: 'E-mail se nepodařilo odeslat. Zkuste to prosím znovu.' };
 	}
-	return { ok: true };
+	return { ok: true, plan: s.plan, emailed: true };
 }
 
 export type TokenInfo =

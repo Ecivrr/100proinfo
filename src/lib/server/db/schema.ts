@@ -2,7 +2,7 @@ import { pgTable, text, timestamp, uuid, primaryKey, index } from 'drizzle-orm/p
 
 export * from './auth.schema';
 
-/** One row per e-mail. status: pending -> confirmed. Unsubscribing deletes the row. */
+/** One row per e-mail. Zdarma: pending -> confirmed by e-mail. Paid Stovka: confirmed at once. Unsubscribing deletes the row. */
 export const subscriber = pgTable(
 	'subscriber',
 	{
