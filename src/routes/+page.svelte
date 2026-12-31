@@ -6,6 +6,7 @@
 	import { PARTIES } from '#lib/parties.ts';
 	import { PLANS, type Plan } from '#lib/plans.ts';
 	import { CONSENT_TEXT, PARTY_CONSENT_TEXT } from '#lib/consent.ts';
+	import { OPERATOR } from '#lib/operator.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -87,11 +88,27 @@
 		{#if form?.ok}
 			<section class="done">
 				<p class="label">Hotovo</p>
-				<h2>Zkontrolujte e-mail</h2>
-				<p>
-					Poslali jsme vám potvrzovací odkaz. Přihlášení platí, až na něj kliknete. Odkaz platí 48
-					hodin.
-				</p>
+				{#if form.plan === 'stovka'}
+					<h2>Předplatné je aktivní</h2>
+					{#if form.emailed}
+						<p>
+							Potvrzení objednávky jsme poslali na <strong>{email}</strong>. Nic dalšího potvrzovat
+							nemusíte.
+						</p>
+					{:else}
+						<p>
+							Předplatné běží, jen se nepodařilo odeslat potvrzení na <strong>{email}</strong>.
+							Znovu neplaťte, napište nám na
+							<a href="mailto:{OPERATOR.email}">{OPERATOR.email}</a>.
+						</p>
+					{/if}
+				{:else}
+					<h2>Zkontrolujte e-mail</h2>
+					<p>
+						Poslali jsme vám potvrzovací odkaz. Přihlášení platí, až na něj kliknete. Odkaz platí 48
+						hodin.
+					</p>
+				{/if}
 			</section>
 		{:else}
 			<form
@@ -300,6 +317,10 @@
 							<p class="plan-price">100 Kč / měsíc</p>
 							<p>Platbu zatím jen simulujeme, nic se nestrhne.</p>
 						</div>
+						<p class="pay-email">
+							Přehledy budeme posílat na <strong>{email}</strong>. Zkontrolujte prosím, že je adresa
+							správně. Předplatné začne platit hned po zaplacení.
+						</p>
 
 						{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
 
@@ -578,5 +599,15 @@
 		.actions .btn {
 			flex: 1 1 auto;
 		}
+	}
+
+	.pay-email {
+		margin-top: 20px;
+	}
+
+	/* Long addresses must not overflow the card on phones. */
+	.pay-email strong,
+	.done strong {
+		overflow-wrap: anywhere;
 	}
 </style>

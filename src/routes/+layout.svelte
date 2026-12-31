@@ -3,10 +3,14 @@
 	import '#lib/styles/global.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { OPERATOR, phoneDisplay } from '#lib/operator.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	// The design proposals bring their own header and footer.
+	const bare = $derived(page.url.pathname.startsWith('/navrhy'));
 </script>
 
 <svelte:head>
@@ -14,44 +18,48 @@
 	<title>100 pro info</title>
 </svelte:head>
 
-<div class="page">
-	<header class="site-header">
-		<div class="inner">
-			<a class="brand" href={resolve('/')} aria-label="100 pro info, úvodní stránka">
-				<span class="chip">100</span>
-				<span class="name">pro info</span>
-			</a>
-		</div>
-	</header>
+{#if bare}
+	{@render children()}
+{:else}
+	<div class="page">
+		<header class="site-header">
+			<div class="inner">
+				<a class="brand" href={resolve('/')} aria-label="100 pro info, úvodní stránka">
+					<span class="chip">100</span>
+					<span class="name">pro info</span>
+				</a>
+			</div>
+		</header>
 
-	<main>
-		{@render children()}
-	</main>
+		<main>
+			{@render children()}
+		</main>
 
-	<footer class="site-footer">
-		<div class="inner">
-			<p>
-				Nejsme politická strana a s žádnou nespolupracujeme. Tahle stránka je satirická reakce na
-				fundraisingovou kampaň jedné z parlamentních stran.
-			</p>
-			<p>Data o hlasování: otevřená data Poslanecké sněmovny Parlamentu ČR (psp.cz).</p>
-			<p>
-				Provozovatel: {OPERATOR.name}, IČO {OPERATOR.ico}, {OPERATOR.address} ·
-				<a href="mailto:{OPERATOR.email}">{OPERATOR.email}</a>{#if OPERATOR.phone}
-					<span class="sep">·</span><a href="tel:{OPERATOR.phone}">
-						{phoneDisplay(OPERATOR.phone)}
-					</a>{/if}
-			</p>
-			<p>
-				<a href={resolve('/predplatne')}>Předplatné</a> ·
-				<a href={resolve('/obchodni-podminky')}>Obchodní podmínky</a> ·
-				<a href={resolve('/zasady-ochrany-osobnich-udaju')}>Zásady ochrany osobních údajů</a> ·
-				<a href={resolve('/kontaktni-udaje')}>Kontaktní údaje</a>
-			</p>
-			<p>Vývojová verze, jen pro testování.</p>
-		</div>
-	</footer>
-</div>
+		<footer class="site-footer">
+			<div class="inner">
+				<p>
+					Nejsme politická strana a s žádnou nespolupracujeme. Tahle stránka je satirická reakce na
+					fundraisingovou kampaň jedné z parlamentních stran.
+				</p>
+				<p>Data o hlasování: otevřená data Poslanecké sněmovny Parlamentu ČR (psp.cz).</p>
+				<p>
+					Provozovatel: {OPERATOR.name}, IČO {OPERATOR.ico}, {OPERATOR.address} ·
+					<a href="mailto:{OPERATOR.email}">{OPERATOR.email}</a>{#if OPERATOR.phone}
+						<span class="sep">·</span><a href="tel:{OPERATOR.phone}">
+							{phoneDisplay(OPERATOR.phone)}
+						</a>{/if}
+				</p>
+				<p>
+					<a href={resolve('/predplatne')}>Předplatné</a> ·
+					<a href={resolve('/obchodni-podminky')}>Obchodní podmínky</a> ·
+					<a href={resolve('/zasady-ochrany-osobnich-udaju')}>Zásady ochrany osobních údajů</a> ·
+					<a href={resolve('/kontaktni-udaje')}>Kontaktní údaje</a>
+				</p>
+				<p>Vývojová verze, jen pro testování.</p>
+			</div>
+		</footer>
+	</div>
+{/if}
 
 <style>
 	.sep {

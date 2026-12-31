@@ -1,0 +1,14 @@
+# TEMPLATE: one stage. Simple; node_modules and the source code stay in the image.
+# Use: copy to the repo root as "Dockerfile", next to ".dockerignore".
+# Build needs DATABASE_URL, ORIGIN, BETTER_AUTH_SECRET, RESEND_API_KEY (Coolify: build + runtime, Build Secrets on).
+# The app listens on port 3000. The app applies the migrations in drizzle/ when it starts.
+
+FROM node:24-alpine
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci
+COPY . .
+RUN npm run build
+ENV NODE_ENV=production
+USER node
+CMD ["node", "build"]

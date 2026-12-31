@@ -40,7 +40,7 @@ export const actions: Actions = {
 
 			const result = await submitSignup(input, ORIGIN || url.origin);
 			if (!result.ok) return fail(400, { error: result.error });
-			return { ok: true };
+			return { ok: true, plan: result.plan, emailed: result.emailed };
 		} catch (err) {
 			console.error('Sign-up failed', err);
 			return fail(500, { error: 'Něco se pokazilo. Zkuste to prosím znovu.' });
