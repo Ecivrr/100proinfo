@@ -32,7 +32,7 @@ const esc = (s: string) =>
 // E-mail clients: system fonts only, no images, tables for layout, all styles inline.
 // Colours are the Gruvbox values from tokens.css (CSS variables don't work in e-mail).
 const FONT = 'font-family:Arial,Helvetica,sans-serif;';
-const TEXT = `${FONT}font-size:16px;line-height:1.55;color:#3c3836;`;
+const TEXT = `${FONT}font-size:16px;line-height:1.55;color:#282828;`;
 const SMALL = `${FONT}font-size:14px;line-height:1.55;color:#665c54;`;
 const ACC = '#af3a03';
 
@@ -72,10 +72,10 @@ function layout(o: {
 <div style="display:none;max-height:0;overflow:hidden;">${esc(o.preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2e5bc">
 <tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fbf1c7" style="max-width:560px;background-color:#fbf1c7;border-radius:20px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fbf1c7" style="max-width:560px;background-color:#fbf1c7;">
 <tr><td align="left" style="padding:32px 28px;">
-<p style="margin:0 0 24px;font-family:'Courier New',Courier,monospace;font-size:20px;line-height:1.3;color:${ACC};">100 pro info</p>
-<h1 style="margin:0 0 12px;${FONT}font-size:26px;line-height:1.3;font-weight:normal;color:#282828;">${esc(o.heading)}</h1>
+<p style="margin:0 0 24px;${FONT}font-size:20px;line-height:1.3;font-weight:bold;color:${ACC};">100proinfo.cz</p>
+<h1 style="margin:0 0 12px;${FONT}font-size:30px;line-height:1.2;font-weight:bold;color:#282828;">${esc(o.heading)}</h1>
 ${o.body}
 <p style="margin:0;${SMALL}">${esc(DISCLAIMER)}<br>
 ${esc(COMPANY)}<br>
@@ -113,12 +113,12 @@ export function confirmationEmail({
 		unsubscribeLabel,
 		body: `<p style="margin:0 0 24px;${TEXT}">${esc(intro)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-<tr><td bgcolor="${ACC}" style="border-radius:24px;">
-<a href="${esc(confirmUrl)}" target="_blank" style="display:inline-block;${FONT}font-size:16px;line-height:20px;color:#fbf1c7;text-decoration:none;background-color:${ACC};border-style:solid;border-color:${ACC};border-width:14px 28px;border-radius:24px;">Potvrdit odběr</a>
+<tr><td bgcolor="#282828">
+<a href="${esc(confirmUrl)}" target="_blank" style="display:inline-block;${FONT}font-size:16px;line-height:20px;font-weight:bold;color:#fbf1c7;text-decoration:none;background-color:#282828;border-style:solid;border-color:#282828;border-width:14px 28px;">Potvrdit odběr</a>
 </td></tr>
 </table>
 <p style="margin:16px 0 28px;${SMALL}">Odkaz platí 48 hodin. Nefunguje tlačítko? Otevřete tento odkaz:<br>
-<a href="${esc(confirmUrl)}" target="_blank" style="color:#076678;word-break:break-all;">${esc(confirmUrl)}</a></p>
+<a href="${esc(confirmUrl)}" target="_blank" style="color:#282828;word-break:break-all;">${esc(confirmUrl)}</a></p>
 <p style="margin:0 0 28px;${TEXT}">${summaryHtml(summary)}</p>
 <p style="margin:0 0 12px;${SMALL}">Pokud jste se nepřihlašovali, e-mail ignorujte.</p>`
 	});
@@ -176,7 +176,7 @@ export function orderEmail({
 		unsubscribeLabel,
 		body: `<p style="margin:0 0 24px;${TEXT}">${esc(intro)}</p>
 <p style="margin:0 0 24px;${TEXT}">${summaryHtml(summary)}</p>
-<p style="margin:0 0 28px;${TEXT}">${esc(terms)} Vše najdete v <a href="${esc(termsUrl)}" target="_blank" style="color:#076678;">obchodních podmínkách</a>.</p>
+<p style="margin:0 0 28px;${TEXT}">${esc(terms)} Vše najdete v <a href="${esc(termsUrl)}" target="_blank" style="color:#282828;">obchodních podmínkách</a>.</p>
 <p style="margin:0 0 12px;${SMALL}">${esc(notYou)}</p>`
 	});
 

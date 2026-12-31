@@ -141,7 +141,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
+		max-width: 720px;
+		margin: 0 auto;
 		font-family: var(--f-offside);
+		font-size: 17px;
+		line-height: 1.6;
 	}
 	/* The surrounding text sets both fonts; .p (party name) always takes the opposite one. */
 	.major {

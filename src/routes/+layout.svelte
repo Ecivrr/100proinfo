@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '#lib/styles/tokens.css';
 	import '#lib/styles/global.css';
+	import '#lib/styles/proposals.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -11,119 +12,93 @@
 
 	// The design proposals bring their own header and footer.
 	const bare = $derived(page.url.pathname.startsWith('/navrhy'));
+	const home = $derived(page.url.pathname === '/');
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>100 pro info</title>
+	<title>100proinfo.cz</title>
 </svelte:head>
 
 {#if bare}
-	{@render children()}
+	<div class="proposals">{@render children()}</div>
 {:else}
 	<div class="page">
-		<header class="site-header">
-			<div class="inner">
-				<a class="brand" href={resolve('/')} aria-label="100 pro info, úvodní stránka">
-					<span class="chip">100</span>
-					<span class="name">pro info</span>
-				</a>
-			</div>
+		<header class="column">
+			<a class="logo" href={resolve('/')}>100proinfo.cz</a>
 		</header>
 
-		<main>
+		<main class={{ column: !home, sub: !home }}>
 			{@render children()}
 		</main>
 
-		<footer class="site-footer">
-			<div class="inner">
+		<footer>
+			<div class="column legal">
+				<div>
+					<p>
+						Nejsme politická strana a s žádnou nespolupracujeme. Tahle stránka je satirická reakce
+						na fundraisingovou kampaň jedné z parlamentních stran.
+					</p>
+					<p>Data o hlasování: otevřená data Poslanecké sněmovny (psp.cz).</p>
+				</div>
 				<p>
-					Nejsme politická strana a s žádnou nespolupracujeme. Tahle stránka je satirická reakce na
-					fundraisingovou kampaň jedné z parlamentních stran.
-				</p>
-				<p>Data o hlasování: otevřená data Poslanecké sněmovny Parlamentu ČR (psp.cz).</p>
-				<p>
-					Provozovatel: {OPERATOR.name}, IČO {OPERATOR.ico}, {OPERATOR.address} ·
-					<a href="mailto:{OPERATOR.email}">{OPERATOR.email}</a>{#if OPERATOR.phone}
-						<span class="sep">·</span><a href="tel:{OPERATOR.phone}">
-							{phoneDisplay(OPERATOR.phone)}
-						</a>{/if}
+					{OPERATOR.name}, IČO {OPERATOR.ico}<br />
+					{OPERATOR.address}<br />
+					<a href="mailto:{OPERATOR.email}">{OPERATOR.email}</a><br />
+					<a href="tel:{OPERATOR.phone}">{phoneDisplay(OPERATOR.phone)}</a>
 				</p>
 				<p>
-					<a href={resolve('/predplatne')}>Předplatné</a> ·
-					<a href={resolve('/obchodni-podminky')}>Obchodní podmínky</a> ·
-					<a href={resolve('/zasady-ochrany-osobnich-udaju')}>Zásady ochrany osobních údajů</a> ·
-					<a href={resolve('/kontaktni-udaje')}>Kontaktní údaje</a>
+					<a href={resolve('/predplatne')}>Předplatné</a><br />
+					<a href={resolve('/obchodni-podminky')}>Obchodní podmínky</a><br />
+					<a href={resolve('/zasady-ochrany-osobnich-udaju')}>Ochrana osobních údajů</a><br />
+					<a href={resolve('/kontaktni-udaje')}>Kontakt</a><br />
+					Vývojová verze, jen pro testování.
 				</p>
-				<p>Vývojová verze, jen pro testování.</p>
 			</div>
 		</footer>
 	</div>
 {/if}
 
 <style>
-	.sep {
-		margin: 0 0.35em;
-	}
 	.page {
 		display: flex;
 		flex-direction: column;
 		min-height: 100vh;
-		background: var(--bg);
+		overflow-x: clip;
 	}
-
-	.inner {
-		max-width: 720px;
-		margin: 0 auto;
+	header {
+		width: 100%;
+		padding-top: 28px;
 	}
-
-	.site-header {
-		padding: 24px 16px 0;
-	}
-
-	.brand {
-		display: inline-flex;
-		align-items: center;
-		gap: 10px;
-		border-radius: var(--r-pill);
-		font-family: var(--display);
-		font-size: 22px;
-		line-height: 1;
+	.logo {
+		color: var(--acc);
+		font: 400 clamp(29px, 8.4vw, 46px) / 1.2 var(--logo);
 		text-decoration: none;
 	}
-
-	.chip {
-		padding: 9px 14px;
-		border-radius: var(--r-pill);
-		background: var(--acc);
-		color: var(--on-acc);
-	}
-
-	.name {
-		color: var(--ink-strong);
-	}
-
 	main {
 		flex: 1;
 		width: 100%;
-		max-width: 752px;
-		margin: 0 auto;
-		padding: 32px 16px 64px;
 	}
-
-	.site-footer {
-		padding: 36px 16px 28px;
-		border-radius: var(--r-lg) var(--r-lg) 0 0;
+	.sub {
+		padding-block: clamp(36px, 7vh, 72px) clamp(72px, 12vh, 130px);
+	}
+	footer {
+		padding-block: 76px;
 		background: var(--ink);
-		color: var(--line);
-		font-size: 15px;
+		color: var(--bg);
 	}
-
-	.site-footer p {
-		margin: 0 0 10px;
+	.legal {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+		gap: 32px 56px;
+		font-size: 16px;
+		line-height: 1.7;
 	}
-
-	.site-footer a {
-		color: inherit;
+	.legal p {
+		max-width: 38ch;
+		margin: 0;
+	}
+	.legal div p + p {
+		margin-top: 16px;
 	}
 </style>

@@ -25,7 +25,7 @@
 </script>
 
 <svelte:head>
-	<title>Potvrzení odběru · 100 pro info</title>
+	<title>Potvrzení odběru · 100proinfo.cz</title>
 </svelte:head>
 
 <section class="card">
@@ -40,7 +40,7 @@
 			Teď testujeme, jestli o přehled bude zájem. Až službu spustíme, napíšeme vám. Pokud ji
 			nespustíme, vaše údaje do 30 dnů smažeme a dáme vám vědět.
 		</p>
-		<h2>Pošlete to dál</h2>
+		<h2 class="next">Pošlete to dál</h2>
 		<p>
 			Znáte někoho, koho zajímá, jak hlasují poslanci? Pošlete mu odkaz na
 			<a href={resolve('/')}>100 pro info</a>.
@@ -87,13 +87,12 @@
 </section>
 
 <style>
+	.next {
+		margin-top: 44px;
+	}
 	.note {
 		color: var(--muted);
-		font-size: 16px;
+		font-size: 18px;
 		margin-bottom: 0;
-	}
-
-	.error {
-		color: var(--error);
 	}
 </style>

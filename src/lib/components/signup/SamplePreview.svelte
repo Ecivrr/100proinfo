@@ -1,109 +1,79 @@
 <script lang="ts">
+	import Icon from '#lib/components/Icon.svelte';
 	import { SAMPLE_VOTES } from '#lib/sample-votes.ts';
-	import type { Topic } from '#lib/topics.ts';
+	import { TOPICS, type Topic } from '#lib/topics.ts';
 
 	let { topics }: { topics: Topic[] } = $props();
 
-	const shown = $derived(
-		topics.slice(0, 3).map((topic) => ({
-			topic,
-			vote: SAMPLE_VOTES.find((v) => v.topic === topic.slug && !v.key)
-		}))
+	const isMine = (slug: string) => topics.some((t) => t.slug === slug);
+	const label = (slug: string) => TOPICS.find((t) => t.slug === slug)?.label;
+
+	// Votes on the picked topics first, then others, three at most.
+	const votes = $derived(
+		[
+			...SAMPLE_VOTES.filter((v) => isMine(v.topic)),
+			...SAMPLE_VOTES.filter((v) => !isMine(v.topic))
+		].slice(0, 3)
 	);
-	const keyVotes = SAMPLE_VOTES.filter((v) => v.key);
+	const missing = $derived(topics.some((t) => !SAMPLE_VOTES.some((v) => v.topic === t.slug)));
 </script>
 
-<div class="preview">
-	<p class="badge">Zdarma · ukázka</p>
-
-	{#each shown as { topic, vote } (topic.slug)}
-		<section class="topic">
-			<p class="label">{topic.label}</p>
-			{#if vote}
-				<h3>{vote.title}</h3>
-				<p class="meta">{vote.date} · schůze {vote.session}, hlasování č. {vote.number}</p>
-				<p>{vote.summary}</p>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external psp.cz link -->
-				<a href={vote.pspUrl} target="_blank" rel="noopener noreferrer">
-					Výsledek a hlasy klubů na psp.cz →
-				</a>
-			{:else}
-				<p class="placeholder">Ukázku pro toto téma doplníme z dat Sněmovny.</p>
-			{/if}
-		</section>
+<div class="votes">
+	{#each votes as vote (vote.pspUrl)}
+		<article>
+			<p class={['topic', { mine: isMine(vote.topic) }]}>{label(vote.topic)}</p>
+			<h3>{vote.title}</h3>
+			<p>{vote.summary}</p>
+			<p class="result">
+				{#if vote.key}
+					<Icon name="lock" /> Výsledek je ve Stovce
+				{:else}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external psp.cz link -->
+					<a href={vote.pspUrl} target="_blank" rel="noopener noreferrer">
+						Kdo byl pro a kdo proti <Icon name="external" />
+					</a>
+				{/if}
+			</p>
+		</article>
 	{/each}
-
-	<section class="key">
-		<p class="label">Klíčová hlasování</p>
-		{#each keyVotes as vote (vote.pspUrl)}
-			<article>
-				<h3>{vote.title}</h3>
-				<p class="meta">{vote.date} · schůze {vote.session}, hlasování č. {vote.number}</p>
-				<p>{vote.summary}</p>
-				<div class="locked">
-					<span class="bar" aria-hidden="true"></span>
-					<span>Výsledek a hlasy klubů uvidíte ve Stovce.</span>
-				</div>
-			</article>
-		{/each}
-	</section>
-
-	<p class="note">Sliby vs. čin: verdikt uvidíte ve Stovce.</p>
 </div>
+<p class="note">
+	Skutečná hlasování z října 2026.
+	{#if missing}K některým vašim tématům ukázku zatím nemáme.{/if}
+</p>
 
 <style>
-	.preview {
+	.votes {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+		gap: 10px;
+	}
+	article {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
-		padding: 14px;
-		border-radius: 24px;
-		background: var(--panel);
-	}
-	.badge,
-	.note {
-		margin: 0;
-		padding: 4px 10px;
-		font-size: 16px;
-		color: var(--muted);
-	}
-	section {
-		padding: 20px;
-		border-radius: var(--r-md);
+		align-items: flex-start;
+		padding: 32px 28px;
 		background: var(--surface);
+		font-size: 18px;
 	}
-	.label {
-		margin-bottom: 6px;
-		color: var(--acc);
+	.topic {
+		margin-bottom: 20px;
+		padding: 5px 12px;
+		background: var(--panel);
+		font-size: 16px;
+		font-weight: 700;
 	}
-	.meta {
-		margin: 0 0 8px;
-		font-size: 15px;
+	.mine {
+		background: var(--acc);
+		color: var(--on-acc);
+	}
+	.result {
+		margin: auto 0 0;
+		padding-top: 12px;
+		font-weight: 700;
+	}
+	.note {
+		margin: 24px 0 0;
 		color: var(--muted);
-	}
-	p {
-		margin: 0 0 8px;
-	}
-	.placeholder {
-		margin: 0;
-		color: var(--muted);
-	}
-	article + article {
-		margin-top: 24px;
-	}
-	.locked {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px 12px;
-		font-size: 15px;
-		color: var(--muted);
-	}
-	.bar {
-		display: block;
-		width: 120px;
-		height: 14px;
-		border-radius: var(--r-pill);
-		background: var(--line-strong);
 	}
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Icon from '#lib/components/navrhy/Icon.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import Legal from '#lib/components/navrhy/Legal.svelte';
 	import { SAMPLE_VOTES } from '#lib/sample-votes.ts';
 	import { TOPICS } from '#lib/topics.ts';

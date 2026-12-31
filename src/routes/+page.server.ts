@@ -26,6 +26,10 @@ export const actions: Actions = {
 			const plan: Plan = rawPlan;
 			const isStovka = plan === 'stovka';
 
+			if (isStovka && data.get('recurringConsent') !== 'on') {
+				return fail(400, { error: 'Bez souhlasu s opakovanou platbou nelze předplatné objednat.' });
+			}
+
 			const input: SignupInput = {
 				email: strings(data, 'email')[0]?.trim() ?? '',
 				plan,
