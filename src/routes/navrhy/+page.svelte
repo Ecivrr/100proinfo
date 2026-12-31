@@ -27,7 +27,7 @@
 			barvách
 		</li>
 		<li><a href={resolve('/navrhy/listy')}>Listy</a> Familjen Grotesk, three.js</li>
-		<li><a href={resolve('/navrhy/loga')}>Loga</a> pět kreslených a pět z písma</li>
+		<!-- <li><a href={resolve('/navrhy/loga')}>Loga</a> pět kreslených a pět z písma</li> -->
 	</ul>
 </main>
 

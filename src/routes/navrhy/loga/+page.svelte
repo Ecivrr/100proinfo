@@ -1,4 +1,8 @@
-<script lang="ts">
+<main>
+	<h1>Nic tu neni</h1>
+</main>
+
+<!-- <script lang="ts">
 	import Fajfka from '#lib/components/loga/Fajfka.svelte';
 	import Hlasy from '#lib/components/loga/Hlasy.svelte';
 	import Oci from '#lib/components/loga/Oci.svelte';
@@ -198,3 +202,4 @@
 		}
 	}
 </style>
+-->
