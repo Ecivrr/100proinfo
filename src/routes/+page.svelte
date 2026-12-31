@@ -1,613 +1,653 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { tick } from 'svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import PaymentLogos from '#lib/components/PaymentLogos.svelte';
+	import RecurringConsent from '#lib/components/RecurringConsent.svelte';
 	import SamplePreview from '#lib/components/signup/SamplePreview.svelte';
-	import { TOPICS } from '#lib/topics.ts';
-	import { PARTIES } from '#lib/parties.ts';
-	import { PLANS, type Plan } from '#lib/plans.ts';
 	import { CONSENT_TEXT, PARTY_CONSENT_TEXT } from '#lib/consent.ts';
 	import { OPERATOR } from '#lib/operator.ts';
+	import { PARTIES } from '#lib/parties.ts';
+	import { PLANS, type Plan } from '#lib/plans.ts';
+	import { SAMPLE_VOTES } from '#lib/sample-votes.ts';
+	import { TOPICS } from '#lib/topics.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
-	type Step = 'topics' | 'preview' | 'plan' | 'details' | 'payment';
-
 	const initialTopics = () => (data.tema ? [data.tema] : []);
 
-	let step = $state<Step>('topics');
 	let selected = $state<string[]>(initialTopics());
 	let plan = $state<Plan | null>(null);
 	let keep = $state<string | null>(null);
+	let parties = $state<string[]>([]);
 	let email = $state('');
 	let consent = $state(false);
-	let parties = $state<string[]>([]);
 	let partyConsent = $state(false);
+	let recurringConsent = $state(false);
+	let paying = $state(false);
 	let submitting = $state(false);
-	let detailsEl = $state<HTMLFieldSetElement>();
+	let missing = $state<'temata' | 'predplatne' | null>(null);
 
+	const vote = SAMPLE_VOTES[0];
 	const chosen = $derived(TOPICS.filter((t) => selected.includes(t.slug)));
-	const allSelected = $derived(selected.length === TOPICS.length);
-	const keptTopic = $derived(keep && selected.includes(keep) ? keep : (chosen[0]?.slug ?? null));
-	const submitTopics = $derived(
-		plan === 'stovka' ? chosen.map((t) => t.slug) : keptTopic ? [keptTopic] : []
-	);
-	const submitAlso = $derived(
-		plan === 'zdarma' ? chosen.map((t) => t.slug).filter((s) => s !== keptTopic) : []
-	);
-	const submitParties = $derived(plan === 'stovka' ? parties : []);
+	const all = $derived(selected.length === TOPICS.length);
+	const stovka = $derived(plan === 'stovka');
 
-	const stepNumbers: Record<Step, number> = {
-		topics: 1,
-		preview: 2,
-		plan: 3,
-		details: 4,
-		payment: 5
-	};
-	const totalSteps = $derived(plan === 'stovka' ? 5 : 4);
+	// Zdarma has one topic; the others are saved only as "also interested".
+	const kept = $derived(chosen.find((t) => t.slug === keep) ?? chosen[0]);
+	const ordered = $derived(plan === 'zdarma' ? (kept ? [kept] : []) : chosen);
+	const also = $derived(plan === 'zdarma' ? chosen.filter((t) => t !== kept) : []);
+	const followed = $derived(PARTIES.filter((p) => stovka && parties.includes(p.slug)));
 
-	async function go(next: Step) {
-		step = next;
+	async function show(id: string) {
 		await tick();
-		document.getElementById('flow')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		const target = document.getElementById(id);
+		target?.scrollIntoView({ block: 'start' });
+		target?.querySelector<HTMLElement>('[tabindex="-1"]')?.focus({ preventScroll: true });
 	}
 
-	function toggleAll() {
-		selected = allSelected ? [] : TOPICS.map((t) => t.slug);
+	function setPaying(value: boolean) {
+		paying = value;
+		void show('objednavka');
 	}
 
-	function toPayment() {
-		if (detailsEl && !detailsEl.reportValidity()) return;
-		void go('payment');
+	/** Topics and the plan are picked outside the form, so the browser can't check them. */
+	function complete() {
+		missing = selected.length === 0 ? 'temata' : !plan ? 'predplatne' : null;
+		if (missing) void show(missing);
+		return !missing;
 	}
 </script>
 
 <svelte:head>
-	<title>100 pro info · Přihlášení k odběru</title>
+	<title>100proinfo.cz · Předplatné, které vám opravdu něco pošle</title>
+	<meta
+		name="description"
+		content="Za stovku měsíčně zjistíte, jak poslanci hlasují. Ne, co slibují."
+	/>
 </svelte:head>
 
-<div class="home">
-	<header class="hero">
-		<p class="label">Předplatné, které vám něco pošle</p>
-		<h1>Víte, jak hlasoval váš poslanec?</h1>
-		<p class="lead">
-			Pošleme vám, jak Sněmovna hlasovala o tématech, která vás zajímají. Srozumitelně a se zdrojem.
-		</p>
-		<p class="lead">
-			Ve Stovce si k tomu vyberete strany:
-			{#each PARTIES as party, i (party.slug)}
-				{i === 0 ? '' : i === PARTIES.length - 1 ? ' nebo ' : ', '}<span class="party">
-					{party.label}
-				</span>{i === PARTIES.length - 1 ? '.' : ''}
-			{/each}
-		</p>
-		<p class="dev-note">Ukázka · vývojová verze</p>
-	</header>
-
-	<div id="flow" class="card">
-		{#if form?.ok}
-			<section class="done">
-				<p class="label">Hotovo</p>
-				{#if form.plan === 'stovka'}
-					<h2>Předplatné je aktivní</h2>
-					{#if form.emailed}
-						<p>
-							Potvrzení objednávky jsme poslali na <strong>{email}</strong>. Nic dalšího potvrzovat
-							nemusíte.
-						</p>
-					{:else}
-						<p>
-							Předplatné běží, jen se nepodařilo odeslat potvrzení na <strong>{email}</strong>.
-							Znovu neplaťte, napište nám na
-							<a href="mailto:{OPERATOR.email}">{OPERATOR.email}</a>.
-						</p>
-					{/if}
-				{:else}
-					<h2>Zkontrolujte e-mail</h2>
+{#if form?.ok}
+	<section id="hotovo" class="done" {@attach () => void show('hotovo')}>
+		<div class="column">
+			{#if form.plan === 'stovka'}
+				<h1 tabindex="-1">Máte předplaceno.</h1>
+				{#if form.emailed}
 					<p>
-						Poslali jsme vám potvrzovací odkaz. Přihlášení platí, až na něj kliknete. Odkaz platí 48
-						hodin.
+						Potvrzení objednávky jsme poslali na <strong>{email}</strong>. Nic dalšího potvrzovat
+						nemusíte.
+					</p>
+				{:else}
+					<p>
+						Předplatné běží, jen se nepodařilo odeslat potvrzení na <strong>{email}</strong>. Znovu
+						neplaťte, napište nám na <a href="mailto:{OPERATOR.email}">{OPERATOR.email}</a>.
 					</p>
 				{/if}
-			</section>
-		{:else}
-			<form
-				method="POST"
-				use:enhance={({ submitter, cancel }) => {
-					// Enter in the e-mail field must not skip the (test) payment step.
-					if (plan === 'stovka' && submitter?.getAttribute('name') !== 'testPaid') {
-						cancel();
-						toPayment();
-						return;
-					}
-					submitting = true;
-					return async ({ update }) => {
-						await update();
-						submitting = false;
-					};
-				}}
+			{:else}
+				<h1 tabindex="-1">Ještě jedno kliknutí.</h1>
+				<p>
+					Na <strong>{email}</strong> jsme poslali potvrzovací odkaz. Přihlášení platí, až na něj kliknete.
+					Odkaz platí 48 hodin.
+				</p>
+			{/if}
+		</div>
+	</section>
+{:else}
+	<section class="hero column">
+		<h1>Předplatné, které vám opravdu něco pošle.</h1>
+		<div class="side">
+			<p>Za stovku měsíčně zjistíte, jak poslanci hlasují. Ne, co slibují.</p>
+			<a class="btn btn-primary" href="#temata">Chci to vědět <Icon name="arrow" /></a>
+		</div>
+	</section>
+
+	<section class="proof">
+		<div class="column">
+			<p class="when">{vote.date}</p>
+			<h2>Zrušení poplatků za ČT a ČRo</h2>
+			<p class="sum">{vote.summary}</p>
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external psp.cz link -->
+			<a href={vote.pspUrl} target="_blank" rel="noopener noreferrer">
+				Kdo byl pro a kdo proti <Icon name="external" />
+			</a>
+		</div>
+	</section>
+
+	<section id="temata" class="topics column">
+		<div class="head">
+			<h2 tabindex="-1">O co vám jde?</h2>
+			<button
+				type="button"
+				class="all"
+				onclick={() => (selected = all ? [] : TOPICS.map((t) => t.slug))}
 			>
-				<!-- Hidden inputs mirror the client state, so every step can submit the full sign-up. -->
-				{#if plan}<input type="hidden" name="plan" value={plan} />{/if}
-				<input type="hidden" name="email" value={email} />
-				{#each submitTopics as slug (slug)}<input type="hidden" name="topics" value={slug} />{/each}
-				{#each submitAlso as slug (slug)}<input type="hidden" name="also" value={slug} />{/each}
-				{#each submitParties as slug (slug)}<input
-						type="hidden"
-						name="parties"
-						value={slug}
-					/>{/each}
-				{#if consent}<input type="hidden" name="consent" value="on" />{/if}
-				{#if plan === 'stovka' && parties.length > 0 && partyConsent}<input
-						type="hidden"
-						name="partyConsent"
-						value="on"
-					/>{/if}
-				{#if data.tema}<input type="hidden" name="tema" value={data.tema} />{/if}
-
-				<div class="progress">
-					<span class="label">Krok {stepNumbers[step]} z {totalSteps}</span>
-					<span class="dots" aria-hidden="true">
-						{#each { length: totalSteps }, i (i)}
-							<span class={['dot', { on: i < stepNumbers[step] }]}></span>
-						{/each}
-					</span>
-				</div>
-
-				{#if step === 'topics'}
-					<section>
-						<h2>Co vás zajímá?</h2>
-						<p class="hint">Vyberte jedno nebo víc témat.</p>
-						<div class="chips">
-							{#each TOPICS as topic (topic.slug)}
-								<label class="chip">
-									<input type="checkbox" value={topic.slug} bind:group={selected} />
-									<span class="chip-body">
-										<span class="chip-label">{topic.label}</span>
-										<small>{topic.help}</small>
-									</span>
-								</label>
-							{/each}
-						</div>
-						<div class="actions">
-							<button type="button" class="btn" onclick={toggleAll}>
-								{allSelected ? 'Zrušit výběr' : 'Vybrat všechno'}
-							</button>
-							<button
-								type="button"
-								class="btn btn-primary"
-								disabled={selected.length === 0}
-								onclick={() => go('preview')}
-							>
-								Pokračovat
-							</button>
-						</div>
-					</section>
-				{:else if step === 'preview'}
-					<section>
-						<h2>Takhle by vypadal váš přehled</h2>
-						<p class="hint">
-							Ukázka z hlasování v říjnu 2026{chosen.length > 3
-								? ' (první tři vybraná témata)'
-								: ''}.
-						</p>
-						<SamplePreview topics={chosen} />
-						<div class="actions">
-							<button type="button" class="btn" onclick={() => go('topics')}>Zpět</button>
-							<button type="button" class="btn btn-primary" onclick={() => go('plan')}>
-								Vybrat předplatné
-							</button>
-						</div>
-					</section>
-				{:else if step === 'plan'}
-					<section>
-						<h2>Vyberte si předplatné</h2>
-						<div class="plans">
-							{#each Object.entries(PLANS) as [key, p] (key)}
-								<label class={['plan', { active: plan === key }]}>
-									<input type="radio" value={key} bind:group={plan} />
-									<span class="plan-name">{p.label}</span>
-									<span class="plan-price">{p.price}</span>
-									<span class="plan-summary">{p.summary}</span>
-								</label>
-							{/each}
-							<div class="plan parody">
-								<span class="plan-name"><s>Pětistovka</s></span>
-								<span class="plan-price"><s>500 Kč</s></span>
-								<span class="plan-summary">Nenabízíme.</span>
-							</div>
-							<div class="plan parody">
-								<span class="plan-name"><s>Osmistovka</s></span>
-								<span class="plan-price"><s>800 Kč</s></span>
-								<span class="plan-summary">Nenabízíme.</span>
-							</div>
-						</div>
-
-						{#if plan === 'zdarma' && chosen.length > 1}
-							<fieldset class="keep">
-								<legend>Zdarma má jedno téma. Které si necháte?</legend>
-								{#each chosen as topic (topic.slug)}
-									<label class="radio">
-										<input
-											type="radio"
-											value={topic.slug}
-											checked={keptTopic === topic.slug}
-											onchange={() => (keep = topic.slug)}
-										/>
-										{topic.label}
-									</label>
-								{/each}
-								<p class="hint">Ostatní témata si poznamenáme, kdybyste později chtěli víc.</p>
-							</fieldset>
-						{/if}
-
-						<div class="actions">
-							<button type="button" class="btn" onclick={() => go('preview')}>Zpět</button>
-							<button
-								type="button"
-								class="btn btn-primary"
-								disabled={!plan}
-								onclick={() => go('details')}
-							>
-								Pokračovat
-							</button>
-						</div>
-					</section>
-				{:else if step === 'details'}
-					<section>
-						<h2>Vaše údaje</h2>
-						<fieldset class="details" bind:this={detailsEl}>
-							<label class="field">
-								<span class="label">E-mail</span>
-								<input type="email" required autocomplete="email" bind:value={email} />
-							</label>
-
-							{#if plan === 'stovka'}
-								<fieldset class="parties">
-									<legend>Které strany chcete sledovat?</legend>
-									<p class="hint">
-										Nemusíte nám říkat, koho jste volili. Stačí, koho chcete mít pod dohledem.
-									</p>
-									<div class="chips small">
-										{#each PARTIES as party (party.slug)}
-											<label class="chip">
-												<input type="checkbox" value={party.slug} bind:group={parties} />
-												<span class="chip-body">
-													<span class="chip-label party">{party.label}</span>
-												</span>
-											</label>
-										{/each}
-									</div>
-									{#if parties.length > 0}
-										<label class="check">
-											<input type="checkbox" required bind:checked={partyConsent} />
-											<span>{PARTY_CONSENT_TEXT}</span>
-										</label>
-									{/if}
-								</fieldset>
-							{/if}
-
-							<label class="check">
-								<input type="checkbox" required bind:checked={consent} />
-								<span>{CONSENT_TEXT}</span>
-							</label>
-						</fieldset>
-
-						{#if form?.error && plan === 'zdarma'}<p class="error" role="alert">
-								{form.error}
-							</p>{/if}
-
-						<div class="actions">
-							<button type="button" class="btn" onclick={() => go('plan')}>Zpět</button>
-							{#if plan === 'stovka'}
-								<button type="button" class="btn btn-primary" onclick={toPayment}>
-									Pokračovat
-								</button>
-							{:else}
-								<button type="submit" class="btn btn-primary" disabled={submitting}>
-									{submitting ? 'Odesílám…' : 'Odeslat'}
-								</button>
-							{/if}
-						</div>
-					</section>
-				{:else if step === 'payment'}
-					<section>
-						<h2>Platba (test)</h2>
-						<div class="pay">
-							<p class="plan-price">100 Kč / měsíc</p>
-							<p>Platbu zatím jen simulujeme, nic se nestrhne.</p>
-						</div>
-						<p class="pay-email">
-							Přehledy budeme posílat na <strong>{email}</strong>. Zkontrolujte prosím, že je adresa
-							správně. Předplatné začne platit hned po zaplacení.
-						</p>
-
-						{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
-
-						<div class="actions">
-							<button type="button" class="btn" onclick={() => go('details')}>Zpět</button>
-							<button
-								type="submit"
-								name="testPaid"
-								value="1"
-								class="btn btn-primary"
-								disabled={submitting}
-							>
-								{submitting ? 'Odesílám…' : 'Zaplatit 100 Kč (test)'}
-							</button>
-						</div>
-					</section>
-				{/if}
-			</form>
+				{all ? 'Zrušit výběr' : 'Vybrat všechno'}
+			</button>
+		</div>
+		{#if missing === 'temata' && selected.length === 0}
+			<p class="error" role="alert">Vyberte aspoň jedno téma, ať víme, o čem psát.</p>
 		{/if}
-	</div>
-</div>
+		<div class="tiles">
+			{#each TOPICS as topic (topic.slug)}
+				<label class="tile" title={topic.help}>
+					<input class="hidden" type="checkbox" value={topic.slug} bind:group={selected} />
+					<span>{topic.label}</span>
+					<i><Icon name="check" /></i>
+				</label>
+			{/each}
+		</div>
+
+		{#if chosen.length > 0}
+			<div class="sample">
+				<h2>Takhle vám to napíšeme</h2>
+				<SamplePreview topics={chosen} />
+			</div>
+		{/if}
+	</section>
+
+	<section id="predplatne">
+		<div class="column pick-head">
+			<h2 tabindex="-1">Kolik toho chcete?</h2>
+			{#if missing === 'predplatne' && !plan}
+				<p class="error" role="alert">Vyberte si, jestli to chcete zdarma, nebo za stovku.</p>
+			{/if}
+		</div>
+		<div class="plans">
+			<label class="free">
+				<input
+					class="hidden"
+					type="radio"
+					value="zdarma"
+					bind:group={plan}
+					onchange={() => (paying = false)}
+				/>
+				<span class="price">0 Kč</span>
+				<span class="what">Jedno téma. Jednou měsíčně. Na zkoušku stačí.</span>
+				<span class="pick">{plan === 'zdarma' ? 'Vybráno' : 'Vybrat'}</span>
+			</label>
+			<label class="paid">
+				<input class="hidden" type="radio" value="stovka" bind:group={plan} />
+				<span class="price">100 Kč</span>
+				<span class="what">Všechna témata. Vaše strany. Sliby proti hlasování. Každý měsíc.</span>
+				<span class="pick">{stovka ? 'Vybráno' : 'Vybrat'}</span>
+			</label>
+		</div>
+		<p class="column parody">
+			<s>Pětistovku</s> ani <s>osmistovku</s> nenabízíme.
+		</p>
+	</section>
+
+	<section id="objednavka" class="order column">
+		<form
+			method="POST"
+			use:enhance={({ cancel }) => {
+				if (!complete()) return cancel();
+				// Paying is a separate step, so Enter in the e-mail field can't order anything.
+				if (stovka && !paying) {
+					cancel();
+					setPaying(true);
+					return;
+				}
+				submitting = true;
+				return async ({ update }) => {
+					await update({ reset: false });
+					submitting = false;
+				};
+			}}
+		>
+			<!-- Everything picked outside this form or in its previous step. -->
+			{#if plan}<input type="hidden" name="plan" value={plan} />{/if}
+			<input type="hidden" name="email" value={email} />
+			{#each ordered as t (t.slug)}<input type="hidden" name="topics" value={t.slug} />{/each}
+			{#each also as t (t.slug)}<input type="hidden" name="also" value={t.slug} />{/each}
+			{#each followed as p (p.slug)}<input type="hidden" name="parties" value={p.slug} />{/each}
+			{#if consent}<input type="hidden" name="consent" value="on" />{/if}
+			{#if followed.length > 0 && partyConsent}
+				<input type="hidden" name="partyConsent" value="on" />
+			{/if}
+			{#if data.tema}<input type="hidden" name="tema" value={data.tema} />{/if}
+
+			{#if stovka && paying}
+				<h2 tabindex="-1">Zbývá zaplatit</h2>
+				<p class="big">
+					Přehledy pošleme na <strong>{email}</strong>. Je adresa správně?
+				</p>
+				<p>
+					Dnes 100 Kč a pak každý měsíc ve stejný den znovu, dokud předplatné nezrušíte. Zrušíte ho
+					kdykoli odkazem v e-mailu. Cena je konečná, nejsme plátci DPH.
+				</p>
+				<RecurringConsent bind:checked={recurringConsent} />
+				<p class="test">Platbu zatím jen zkoušíme, nic se nestrhne.</p>
+				{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
+				<div class="actions">
+					<button class="btn btn-primary" name="testPaid" value="1" disabled={submitting}>
+						{submitting ? 'Odesílám…' : 'Zaplatit 100 Kč (test)'}
+					</button>
+					<button type="button" class="btn" onclick={() => setPaying(false)}>Zpět</button>
+				</div>
+				<PaymentLogos />
+			{:else}
+				<h2 tabindex="-1">Kam to poslat?</h2>
+
+				{#if plan === 'zdarma' && chosen.length > 1}
+					<fieldset>
+						<legend>Zdarma je jedno téma. Které to bude?</legend>
+						{#each chosen as topic (topic.slug)}
+							<label class="radio">
+								<input
+									type="radio"
+									value={topic.slug}
+									checked={kept === topic}
+									onchange={() => (keep = topic.slug)}
+								/>
+								{topic.label}
+							</label>
+						{/each}
+						<p class="hint">Ostatní si poznamenáme, kdybyste později chtěli víc.</p>
+					</fieldset>
+				{/if}
+
+				{#if stovka}
+					<fieldset>
+						<legend>Které strany chcete mít pod dohledem?</legend>
+						<p class="hint">Nemusí to být ty, které volíte. Klidně žádnou.</p>
+						<div class="parties">
+							{#each PARTIES as party (party.slug)}
+								<label class="tile">
+									<input class="hidden" type="checkbox" value={party.slug} bind:group={parties} />
+									{party.label}
+								</label>
+							{/each}
+						</div>
+						{#if followed.length > 0}
+							<label class="check">
+								<input type="checkbox" required bind:checked={partyConsent} />
+								<span>{PARTY_CONSENT_TEXT}</span>
+							</label>
+						{/if}
+					</fieldset>
+				{/if}
+
+				<label>
+					<span class="label">E-mail</span>
+					<input type="email" required autocomplete="email" bind:value={email} />
+				</label>
+				<label class="check">
+					<input type="checkbox" required bind:checked={consent} />
+					<span>{CONSENT_TEXT}</span>
+				</label>
+				{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
+				<div class="actions">
+					<button class="btn btn-primary" disabled={submitting}>
+						{#if submitting}
+							Odesílám…
+						{:else}
+							{stovka ? 'K platbě' : plan ? 'Odebírat zdarma' : 'Pokračovat'}
+							<Icon name="arrow" />
+						{/if}
+					</button>
+				</div>
+			{/if}
+		</form>
+
+		<aside aria-label="Váš výběr">
+			<dl>
+				<dt>Témata</dt>
+				<dd>
+					{#if ordered.length === 0}
+						<a href="#temata">Vybrat témata</a>
+					{:else if ordered.length === TOPICS.length}
+						Všech {TOPICS.length}
+					{:else}
+						{ordered.map((t) => t.label).join(', ')}
+					{/if}
+				</dd>
+				{#if followed.length > 0}
+					<dt>Strany</dt>
+					<dd>{followed.map((p) => p.label).join(', ')}</dd>
+				{/if}
+				<dt>Předplatné</dt>
+				<dd>
+					{#if plan}{PLANS[plan].label}{:else}<a href="#predplatne">Vybrat předplatné</a>{/if}
+				</dd>
+			</dl>
+			{#if plan}
+				<p class="total">{stovka ? '100 Kč' : '0 Kč'}</p>
+				<p>{stovka ? 'měsíčně, zrušíte kdykoli' : 'napořád, odhlásíte se kdykoli'}</p>
+			{/if}
+		</aside>
+	</section>
+{/if}
 
 <style>
-	.hero {
-		padding: 8px clamp(4px, 3vw, 20px) 32px;
+	h1 {
+		margin: 0;
+		font-size: clamp(35px, 8.1vw, 118px);
+		line-height: 1;
 	}
-	.hero .label {
-		color: var(--acc);
+	h2 {
+		margin: 0;
+		font-size: clamp(30px, 5.2vw, 66px);
+		line-height: 1.06;
 	}
-	.lead {
-		max-width: 34em;
-		margin: 0 0 14px;
-		font-size: 19px;
-	}
-	.dev-note {
-		display: inline-block;
-		margin: 6px 0 0;
-		padding: 4px 14px;
-		border-radius: var(--r-pill);
-		background: var(--highlight);
-		color: var(--ink-strong);
-		font-size: 15px;
-	}
-	#flow {
-		scroll-margin-top: 16px;
+	h1:focus,
+	h2:focus {
+		outline: none;
 	}
 
-	.progress {
+	.hero {
+		padding-block: clamp(64px, 11vh, 120px) clamp(80px, 13vh, 140px);
+	}
+	.side {
+		display: grid;
+		justify-items: start;
+		gap: 36px;
+		max-width: 480px;
+		margin: clamp(44px, 7vh, 76px) 0 0 auto;
+		font-size: clamp(21px, 2.3vw, 27px);
+		line-height: 1.4;
+	}
+	.side p {
+		margin: 0;
+	}
+
+	.proof {
+		padding-block: calc(var(--cut) + 70px);
+		background: var(--acc);
+		color: var(--on-acc);
+		clip-path: polygon(0 var(--cut), 100% 0, 100% calc(100% - var(--cut)), 0 100%);
+	}
+	.when {
+		margin: 0;
+		font-size: 22px;
+	}
+	.proof h2 {
+		max-width: 19ch;
+		margin: 20px 0 40px;
+	}
+	.sum {
+		max-width: 46ch;
+		margin-bottom: 40px;
+		font-size: clamp(20px, 2vw, 24px);
+	}
+	.proof a {
+		font-size: 21px;
+		font-weight: 700;
+		text-underline-offset: 6px;
+	}
+	.proof a:focus-visible,
+	.done a:focus-visible {
+		outline-color: var(--on-acc);
+	}
+
+	/* Topics */
+	.topics {
+		padding-block: clamp(90px, 14vh, 150px) clamp(50px, 8vh, 90px);
+	}
+	.head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 24px;
+		margin-bottom: 52px;
+	}
+	.all {
+		padding: 6px 0;
+		border: 0;
+		border-bottom: 3px solid var(--ink);
+		border-radius: 0;
+		background: none;
+		color: var(--ink);
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.tiles {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		gap: 10px;
+	}
+	.tile {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 16px;
-		margin-bottom: 20px;
+		min-height: 84px;
+		padding: 18px 24px;
+		background: var(--surface);
+		font-size: 21px;
+		font-weight: 600;
+		line-height: 1.25;
+		cursor: pointer;
 	}
-	.progress .label {
-		margin: 0;
+	.tile:hover {
+		background: var(--panel);
 	}
-	.dots {
-		display: flex;
-		gap: 6px;
+	.tile:has(:checked) {
+		background: var(--ink);
+		color: var(--surface);
 	}
-	.dot {
-		width: 26px;
-		height: 8px;
-		border-radius: var(--r-pill);
-		background: var(--line);
+	.tiles .tile:has(:checked) {
+		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
 	}
-	.dot.on {
-		background: var(--acc);
+	.tile i {
+		visibility: hidden;
+	}
+	.tile:has(:checked) i {
+		visibility: visible;
+	}
+	.hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+	}
+	.tile:has(:focus-visible) {
+		clip-path: none !important;
+		outline: 4px solid var(--acc);
+		outline-offset: 3px;
+	}
+	.sample {
+		margin-top: clamp(80px, 12vh, 130px);
+	}
+	.sample h2 {
+		margin-bottom: 44px;
 	}
 
-	.hint {
-		margin: 0 0 18px;
-		color: var(--muted);
+	/* Plans */
+	.pick-head {
+		padding-block: clamp(50px, 8vh, 90px) 52px;
+	}
+	.pick-head .error {
+		margin: 24px 0 0;
+	}
+	.plans {
+		display: grid;
+		grid-template-columns: 2fr 3fr;
+		background: var(--surface);
+	}
+	.plans label {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		padding: clamp(48px, 8vw, 110px) var(--gutter) clamp(48px, 8vw, 110px) var(--edge);
+		cursor: pointer;
+	}
+	.plans .paid {
+		padding-left: calc(var(--cut) + 40px);
+		background: var(--acc);
+		color: var(--on-acc);
+		clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%);
+	}
+	.price {
+		font: 400 clamp(46px, 8.6vw, 128px) / 1 var(--display);
+		letter-spacing: -0.03em;
+		white-space: nowrap;
+	}
+	.what {
+		max-width: 24ch;
+		margin: 30px 0 44px;
+		font-size: clamp(20px, 2.2vw, 26px);
+		line-height: 1.4;
+	}
+	.pick {
+		margin-top: auto;
+		padding: 15px 26px;
+		box-shadow: inset 0 0 0 3px currentColor;
+		font-weight: 700;
+	}
+	.free:has(:checked) .pick {
+		background: var(--ink);
+		color: var(--surface);
+		box-shadow: none;
+	}
+	.paid:has(:checked) .pick {
+		background: var(--surface);
+		color: var(--acc);
+		box-shadow: none;
+	}
+	.plans label:has(:focus-visible) .pick {
+		outline: 4px solid currentColor;
+		outline-offset: 4px;
+	}
+	.paid:has(:checked:focus-visible) .pick {
+		outline-color: var(--surface);
+	}
+	.free:has(:checked:focus-visible) .pick {
+		outline-color: var(--ink);
+	}
+	.parody {
+		margin-block: 32px 0;
+	}
+
+	/* Order */
+	.order {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+		align-items: start;
+		gap: 56px clamp(40px, 7vw, 100px);
+		padding-block: clamp(90px, 14vh, 150px) clamp(100px, 16vh, 170px);
+	}
+	form {
+		display: grid;
+		gap: 40px;
+	}
+	form p {
+		margin: 0;
 	}
 	fieldset {
+		display: grid;
+		gap: 20px;
 		min-width: 0;
 		margin: 0;
 		padding: 0;
 		border: 0;
 	}
 	legend {
-		margin-bottom: 8px;
+		margin-bottom: 14px;
 		padding: 0;
-		font-size: 20px;
-		line-height: 1.35;
-		color: var(--ink-strong);
-	}
-
-	/* Topic and party choices */
-	.chips {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-		gap: 10px;
-	}
-	.chips.small {
-		display: flex;
-		flex-wrap: wrap;
-		margin-bottom: 18px;
-	}
-	.chip {
-		position: relative;
-		display: block;
-		cursor: pointer;
-	}
-	.chip input,
-	.plan input {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		opacity: 0;
-	}
-	.chip-body {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		height: 100%;
-		padding: 14px 18px;
-		border-radius: var(--r-md);
-		background: var(--panel);
-		transition: background-color 0.15s;
-	}
-	.small .chip-body {
-		padding: 9px 18px;
-		border-radius: var(--r-pill);
-		background: var(--surface);
-	}
-	.chip:hover .chip-body {
-		background: var(--line);
-	}
-	.chip-label {
-		font-size: 18px;
-		line-height: 1.35;
-		color: var(--ink-strong);
-	}
-	.chip small {
-		font-size: 15px;
-		line-height: 1.4;
-		color: var(--muted);
-	}
-	.chip input:checked + .chip-body {
-		background: var(--ink);
-	}
-	.chip input:checked + .chip-body .chip-label {
-		color: var(--surface);
-	}
-	.chip input:checked + .chip-body small {
-		color: var(--line);
-	}
-	.chip input:focus-visible + .chip-body,
-	label.plan:has(input:focus-visible) {
-		outline: 3px solid var(--link);
-		outline-offset: 2px;
-	}
-
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 12px;
-		margin-top: 28px;
-	}
-
-	/* Plans */
-	.plans {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-		gap: 12px;
-	}
-	.plan {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		padding: 22px;
-		border-radius: var(--r-md);
-		background: var(--panel);
-		transition: background-color 0.15s;
-	}
-	label.plan {
-		cursor: pointer;
-	}
-	label.plan:hover {
-		background: var(--line);
-	}
-	label.plan.active {
-		background: var(--ink);
-		color: var(--surface);
-	}
-	.plan-name {
-		font-size: 18px;
-	}
-	.plan-price {
-		margin: 0;
-		font-family: var(--display);
-		font-size: 25px;
+		font-size: 23px;
+		font-weight: 700;
 		line-height: 1.3;
 	}
-	.plan-summary {
-		font-size: 16px;
-		line-height: 1.5;
-	}
-	.parody {
-		padding: 16px 22px;
-		background: none;
-		box-shadow: inset 0 0 0 1.5px var(--line);
+	.hint {
 		color: var(--muted);
 	}
-	.parody .plan-price {
-		font-size: 20px;
+	.parties {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
 	}
-
-	.keep,
-	.parties,
-	.pay {
-		padding: 22px;
-		border-radius: var(--r-md);
-		background: var(--panel);
-	}
-	.keep {
-		margin-top: 16px;
-	}
-	/* A legend sits on the fieldset's edge by default; float keeps it inside the soft panel. */
-	.keep legend,
-	.parties legend {
-		float: left;
-		width: 100%;
-	}
-	.keep legend + *,
-	.parties legend + * {
-		clear: both;
-	}
-	.keep .hint {
-		margin: 10px 0 0;
-		font-size: 16px;
+	.parties .tile {
+		min-height: 58px;
+		padding: 12px 22px;
 	}
 	.radio {
 		display: flex;
 		align-items: center;
-		gap: 12px;
-		padding: 6px 0;
+		gap: 16px;
 		cursor: pointer;
 	}
-
-	/* Details and payment */
-	.details {
-		display: flex;
-		flex-direction: column;
-		gap: 24px;
+	.big {
+		font-size: clamp(21px, 2.2vw, 26px);
+		line-height: 1.4;
 	}
-	.check {
-		display: flex;
-		align-items: flex-start;
-		gap: 12px;
-		font-size: 16px;
-		line-height: 1.55;
-		cursor: pointer;
-	}
-	.pay p:last-child {
-		margin: 8px 0 0;
-	}
-
-	.error {
-		margin: 20px 0 0;
-		padding: 14px 20px;
-		border-radius: var(--r-md);
-		background: var(--panel);
-		color: var(--error);
-	}
-	.done p:last-child {
-		margin: 0;
-		font-size: 19px;
-	}
-
-	@media (max-width: 480px) {
-		.actions .btn {
-			flex: 1 1 auto;
-		}
-	}
-
-	.pay-email {
-		margin-top: 20px;
-	}
-
-	/* Long addresses must not overflow the card on phones. */
-	.pay-email strong,
+	.big strong,
 	.done strong {
 		overflow-wrap: anywhere;
+	}
+	.test {
+		padding: 16px 22px;
+		background: var(--highlight);
+		font-weight: 700;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+	}
+	aside {
+		position: sticky;
+		top: 32px;
+		padding: 40px 36px 48px;
+		background: var(--ink);
+		color: var(--surface);
+		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), calc(100% - 44px) 100%, 0 100%);
+	}
+	aside :focus-visible {
+		outline-color: var(--surface);
+	}
+	dl,
+	aside p {
+		margin: 0;
+	}
+	dt {
+		color: var(--line);
+		font-size: 17px;
+	}
+	dd {
+		margin: 0 0 24px;
+		font-weight: 700;
+		line-height: 1.4;
+	}
+	.total {
+		font: 400 52px/1.1 var(--display);
+		letter-spacing: -0.03em;
+	}
+
+	/* Finished order */
+	.done {
+		margin-top: 40px;
+		padding-block: calc(var(--cut) + 70px);
+		background: var(--acc);
+		color: var(--on-acc);
+		clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
+	}
+	.done p {
+		max-width: 40ch;
+		margin: 44px 0 0;
+		font-size: clamp(21px, 2.3vw, 27px);
+		line-height: 1.45;
+	}
+
+	@media (max-width: 900px) {
+		.order {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		aside {
+			position: static;
+		}
+	}
+	@media (max-width: 720px) {
+		.plans {
+			grid-template-columns: 1fr;
+		}
+		.plans .paid {
+			padding-top: calc(var(--cut) + 56px);
+			padding-left: var(--gutter);
+			clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
+		}
 	}
 </style>

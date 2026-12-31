@@ -1,0 +1,138 @@
+/* Base styles the design proposals (/navrhy) were made with, frozen so they keep their look. Delete with them. */
+:where(.proposals) {
+	display: contents;
+
+	--bg: #f2e5bc;
+	--surface: #fbf1c7;
+	--panel: #ebdbb2;
+	--line: #d5c4a1;
+	--line-strong: #bdae93;
+
+	--ink: #3c3836;
+	--ink-strong: #282828;
+	--muted: #665c54;
+
+	--acc: #af3a03;
+	--on-acc: #fbf1c7;
+	--acc-soft: #d65d0e;
+	--link: #076678;
+	--error: #9d0006;
+	--success: #79740e;
+	--highlight: #d79921;
+
+	--display: 'Major Mono Display', monospace;
+	--text: Offside, sans-serif;
+
+	--r-sm: 12px;
+	--r-md: 18px;
+	--r-lg: 28px;
+	--r-pill: 999px;
+	& {
+		--opposite: var(--display);
+		margin: 0;
+		font-family: var(--text);
+		font-size: 17px;
+		line-height: 1.6;
+		color: var(--ink);
+		background: var(--bg);
+		-webkit-font-smoothing: antialiased;
+	}
+
+	h1,
+	h2 {
+		--opposite: var(--text);
+		margin: 0 0 16px;
+		letter-spacing: normal;
+		font-family: var(--display);
+		font-weight: 400;
+		line-height: 1.25;
+		color: var(--ink-strong);
+		text-wrap: balance;
+	}
+
+	h1 {
+		font-size: clamp(30px, 7vw, 46px);
+	}
+
+	h2 {
+		font-size: clamp(23px, 5vw, 30px);
+	}
+
+	h3 {
+		margin: 0 0 4px;
+		font-size: 20px;
+		font-weight: 400;
+		line-height: 1.35;
+		color: var(--ink-strong);
+	}
+
+	p {
+		margin: 0 0 12px;
+	}
+
+	strong {
+		font-weight: 400;
+		color: var(--acc);
+	}
+
+	img,
+	svg {
+		display: block;
+		max-width: 100%;
+	}
+
+	input,
+	button,
+	select,
+	textarea {
+		font: inherit;
+	}
+
+	a {
+		color: var(--link);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	:focus-visible {
+		outline: 3px solid var(--link);
+		outline-offset: 2px;
+	}
+
+	input[type='email'] {
+		line-height: inherit;
+		width: 100%;
+		padding: 14px 22px;
+		border: 1.5px solid var(--line-strong);
+		border-radius: var(--r-pill);
+		background: var(--surface);
+		color: var(--ink-strong);
+	}
+
+	input[type='checkbox'],
+	input[type='radio'] {
+		flex: none;
+		width: 24px;
+		height: 24px;
+		margin: 0;
+		appearance: none;
+		border: 1.5px solid var(--muted);
+		border-radius: 8px;
+		background: var(--surface) center / 16px no-repeat;
+		cursor: pointer;
+	}
+
+	input[type='radio'] {
+		border-radius: 50%;
+	}
+
+	input[type='checkbox']:checked {
+		border-color: var(--acc);
+		background-color: var(--acc);
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fbf1c7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5'/%3E%3C/svg%3E");
+	}
+
+	input[type='radio']:checked {
+		border: 7px solid var(--acc);
+	}
+}

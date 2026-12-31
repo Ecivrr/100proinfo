@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import PaymentLogos from '#lib/components/PaymentLogos.svelte';
+	import RecurringConsent from '#lib/components/RecurringConsent.svelte';
 	import { OPERATOR, phoneDisplay } from '#lib/operator.ts';
 	import type { PageProps } from './$types';
 
@@ -21,12 +22,12 @@
 </script>
 
 <svelte:head>
-	<title>Předplatné Stovka · 100 pro info</title>
+	<title>Předplatné Stovka · 100proinfo.cz</title>
 </svelte:head>
 
 <section class="card">
 	<span class="label">Objednávka předplatného</span>
-	<h1>Stovka · 100&nbsp;Kč měsíčně</h1>
+	<h1>Stovka za 100&nbsp;Kč měsíčně</h1>
 	<p class="lead">
 		Pravidelný přehled toho, jak Sněmovna hlasovala o tématech, která si vyberete. U každého
 		hlasování srovnání se sliby stran, které sledujete, a odkaz na oficiální zdroj.
@@ -80,16 +81,7 @@
 				<input type="email" name="email" required autocomplete="email" />
 			</label>
 
-			<label class="check">
-				<input type="checkbox" name="recurringConsent" required />
-				<span>
-					Souhlasím s opakovanou platbou <strong>100 Kč měsíčně</strong> za předplatné Stovka,
-					strhávanou z mé platební karty jednou měsíčně až do zrušení, a s tím, že GoPay s.r.o.
-					uloží mé platební údaje pro účely těchto opakovaných plateb. Souhlasím s
-					<a href={resolve('/obchodni-podminky')}>obchodními podmínkami</a> a beru na vědomí
-					<a href={resolve('/zasady-ochrany-osobnich-udaju')}>zásady ochrany osobních údajů</a>.
-				</span>
-			</label>
+			<RecurringConsent />
 
 			{#if form?.error}
 				<p class="error" role="alert">{form.error}</p>
@@ -119,11 +111,11 @@
 		margin: 0 0.35em;
 	}
 	.lead {
-		font-size: 19px;
+		font-size: 23px;
 	}
 	.features {
-		margin: 0 0 24px;
-		padding-left: 20px;
+		margin: 0 0 44px;
+		padding-left: 24px;
 	}
 	.features li {
 		margin-bottom: 4px;
@@ -145,10 +137,9 @@
 		color: var(--muted);
 	}
 	.notes {
-		padding: 22px;
-		border-radius: var(--r-md);
+		padding: 28px;
 		background: var(--panel);
-		font-size: 16px;
+		font-size: 18px;
 	}
 	.notes p:last-child {
 		margin-bottom: 0;
@@ -157,40 +148,31 @@
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
-		margin-top: 28px;
+		margin-top: 44px;
 	}
 	.field {
 		display: flex;
 		flex-direction: column;
-	}
-	.check {
-		display: flex;
-		gap: 12px;
-		align-items: flex-start;
-		font-size: 16px;
-		line-height: 1.55;
 	}
 	.order .btn {
 		align-self: flex-start;
 	}
 	.error {
 		margin: 0;
-		color: var(--error);
 	}
 	.done {
 		margin-top: 24px;
-		padding: 22px;
-		border-radius: var(--r-md);
+		padding: 28px;
 		background: var(--panel);
 	}
 	.done p {
 		margin: 0;
 	}
 	.operator {
-		margin-top: 28px;
+		margin-top: 44px;
 		padding-top: 16px;
 		border-top: 1px solid var(--line);
-		font-size: 16px;
+		font-size: 18px;
 	}
 	.operator p {
 		margin: 0;

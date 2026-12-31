@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-	<title>Zásady ochrany osobních údajů · 100 pro info</title>
+	<title>Zásady ochrany osobních údajů · 100proinfo.cz</title>
 </svelte:head>
 
 <section class="card">
@@ -50,6 +50,6 @@
 
 <style>
 	h2 {
-		margin-top: 28px;
+		margin-top: 44px;
 	}
 </style>

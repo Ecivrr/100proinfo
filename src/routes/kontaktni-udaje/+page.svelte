@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-	<title>Kontaktní údaje · 100 pro info</title>
+	<title>Kontaktní údaje · 100proinfo.cz</title>
 </svelte:head>
 
 <section class="card">

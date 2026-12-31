@@ -14,6 +14,7 @@ Things we decided to do later. Tick them off or delete them when done.
 ## With the GoPay integration
 
 - [ ] Replace the test payment button. It activates Stovka for any address, so it must not go live
+- [ ] Save the consent to recurring payments (text and time). Now the order only requires it
 - [ ] Connect `/predplatne` to the real order. Now it only checks the form and saves nothing
 - [ ] Stop people who already have Stovka from paying again, before they are charged
 - [ ] Cancelling must also stop the monthly charges. Now it only deletes the data
@@ -37,5 +38,7 @@ Things we decided to do later. Tick them off or delete them when done.
 
 ## Design
 
-- [ ] Final fonts and colours
+- [x] Main theme: "Razance v Gruvboxu" (proposal 5), used on the whole site and in the e-mails
+- [ ] Final texts
+- [ ] Delete `/navrhy` and `src/lib/styles/proposals.css` when the proposals are no longer needed
 - [ ] Dark version (Gruvbox dark)

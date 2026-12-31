@@ -12,7 +12,7 @@
 </script>
 
 <svelte:head>
-	<title>Odhlásit odběr · 100 pro info</title>
+	<title>Odhlásit odběr · 100proinfo.cz</title>
 </svelte:head>
 
 <section class="card">
@@ -51,9 +51,3 @@
 		</form>
 	{/if}
 </section>
-
-<style>
-	.error {
-		color: var(--error);
-	}
-</style>

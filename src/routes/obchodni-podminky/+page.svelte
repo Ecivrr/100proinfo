@@ -4,7 +4,7 @@
 </script>
 
 <svelte:head>
-	<title>Obchodní podmínky · 100 pro info</title>
+	<title>Obchodní podmínky · 100proinfo.cz</title>
 </svelte:head>
 
 <section class="card">
@@ -66,6 +66,6 @@
 
 <style>
 	h2 {
-		margin-top: 28px;
+		margin-top: 44px;
 	}
 </style>
